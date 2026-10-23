@@ -9,6 +9,7 @@
 #include "GAS/TaeGASTypes.h"
 #include "GAS/TaeManaAttributeSet.h"
 #include "Core/TaeGameInstance.h"
+#include "Core/TaeHud.h"
 #include "UI/TaeHudViewModel.h"
 
 #if WITH_EDITOR
@@ -138,7 +139,10 @@ void ATaePlayerController::DoLook(const FInputActionInstance& Action)
 
 void ATaePlayerController::DoPause(const FInputActionInstance& Action)
 {
-	OnPauseRequested();
+	if (ATaeHud* Hud = GetHUD<ATaeHud>())
+	{
+		Hud->TogglePauseMenu();
+	}
 }
 
 void ATaePlayerController::DoSpectralShift(const FInputActionInstance& Action)

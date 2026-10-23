@@ -2,8 +2,13 @@
 
 #include "Core/TaeHud.h"
 #include "UI/TaeMainMenuWidget.h"
-#include "UI/TaeActivatableWidget.h"
+#include "UI/TaePauseMenuWidget.h"
+#include "UI/TaeVictoryWidget.h"
 #include "Blueprint/UserWidget.h"
+
+#if WITH_EDITOR
+#include "Misc/DataValidation.h"
+#endif
 
 void ATaeHud::BeginPlay()
 {
@@ -44,7 +49,7 @@ void ATaeHud::TogglePauseMenu()
 
 	if (!PauseMenu)
 	{
-		PauseMenu = CreateWidget<UTaeActivatableWidget>(GetOwningPlayerController(), PauseMenuClass);
+		PauseMenu = CreateWidget<UTaePauseMenuWidget>(GetOwningPlayerController(), PauseMenuClass);
 		PauseMenu->AddToPlayerScreen(2);
 	}
 
@@ -64,7 +69,7 @@ void ATaeHud::ShowVictoryScreen()
 
 	if (!VictoryScreen)
 	{
-		VictoryScreen = CreateWidget<UTaeActivatableWidget>(GetOwningPlayerController(), VictoryScreenClass);
+		VictoryScreen = CreateWidget<UTaeVictoryWidget>(GetOwningPlayerController(), VictoryScreenClass);
 		VictoryScreen->AddToPlayerScreen(2);
 	}
 
@@ -73,3 +78,32 @@ void ATaeHud::ShowVictoryScreen()
 		VictoryScreen->ActivateWidget();
 	}
 }
+
+#if WITH_EDITOR
+EDataValidationResult ATaeHud::IsDataValid(FDataValidationContext& Context) const
+{
+	EDataValidationResult Result = Super::IsDataValid(Context);
+
+	if (!MainMenuClass)
+	{
+		Context.AddError(NSLOCTEXT("TaeValidation", "NoMainMenuClass", "TaeHud: MainMenuClass is not assigned."));
+		Result = EDataValidationResult::Invalid;
+	}
+	if (!HudWidgetClass)
+	{
+		Context.AddError(NSLOCTEXT("TaeValidation", "NoHudWidgetClass", "TaeHud: HudWidgetClass is not assigned."));
+		Result = EDataValidationResult::Invalid;
+	}
+	if (!PauseMenuClass)
+	{
+		Context.AddError(NSLOCTEXT("TaeValidation", "NoPauseMenuClass", "TaeHud: PauseMenuClass is not assigned."));
+		Result = EDataValidationResult::Invalid;
+	}
+	if (!VictoryScreenClass)
+	{
+		Context.AddError(NSLOCTEXT("TaeValidation", "NoVictoryScreenClass", "TaeHud: VictoryScreenClass is not assigned."));
+		Result = EDataValidationResult::Invalid;
+	}
+	return Result;
+}
+#endif

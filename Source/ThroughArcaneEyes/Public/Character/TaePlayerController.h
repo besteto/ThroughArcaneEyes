@@ -56,10 +56,6 @@ protected:
 	void DoStopGrowRoot(const FInputActionInstance& Action);
 	void DoPause(const FInputActionInstance& Action);
 
-	// Implemented in BP_TaePlayerController — opens WBP_PauseMenu
-	UFUNCTION(BlueprintImplementableEvent, Category = "Tae")
-	void OnPauseRequested();
-
 private:
 	UPROPERTY(Transient)
 	TObjectPtr<class ATaeCharacter> OwnerCharacter;

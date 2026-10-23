@@ -8,7 +8,7 @@
 
 // Base class for all Tae activatable widgets.
 // Automatically collapses on deactivation and restores visibility on activation.
-// Reparent WBP_PauseMenu, WBP_WinScreen, WBP_MainMenu to this class.
+// Menus derive from UTaeMenuWidget; WBP_HUD-style overlays can use this directly.
 UCLASS()
 class THROUGHARCANEEYES_API UTaeActivatableWidget : public UCommonActivatableWidget
 {

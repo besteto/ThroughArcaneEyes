@@ -7,7 +7,8 @@
 #include "TaeHud.generated.h"
 
 class UTaeMainMenuWidget;
-class UTaeActivatableWidget;
+class UTaePauseMenuWidget;
+class UTaeVictoryWidget;
 class UUserWidget;
 
 UCLASS()
@@ -27,6 +28,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "UI")
 	void ShowMainMenu();
 
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
+#endif
+
 protected:
 	// Assign in BP_TaeHud
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
@@ -36,10 +41,10 @@ protected:
 	TSubclassOf<UUserWidget> HudWidgetClass;
 
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
-	TSubclassOf<UTaeActivatableWidget> PauseMenuClass;
+	TSubclassOf<UTaePauseMenuWidget> PauseMenuClass;
 
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
-	TSubclassOf<UTaeActivatableWidget> VictoryScreenClass;
+	TSubclassOf<UTaeVictoryWidget> VictoryScreenClass;
 
 private:
 	UPROPERTY()
@@ -49,8 +54,8 @@ private:
 	TObjectPtr<UUserWidget> HudWidget;
 
 	UPROPERTY()
-	TObjectPtr<UTaeActivatableWidget> PauseMenu;
+	TObjectPtr<UTaePauseMenuWidget> PauseMenu;
 
 	UPROPERTY()
-	TObjectPtr<UTaeActivatableWidget> VictoryScreen;
+	TObjectPtr<UTaeVictoryWidget> VictoryScreen;
 };
