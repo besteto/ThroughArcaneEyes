@@ -1,28 +1,24 @@
 // Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "UI/TaePauseMenuWidget.h"
-#include "CommonButtonBase.h"
+#include "UI/TaeButton.h"
+
+#define LOCTEXT_NAMESPACE "TaePauseMenu"
 
 UTaePauseMenuWidget::UTaePauseMenuWidget()
 {
 	bIsBackHandler = true;
 }
 
-void UTaePauseMenuWidget::NativeOnInitialized()
+FText UTaePauseMenuWidget::GetTitle() const
 {
-	Super::NativeOnInitialized();
-	// BindWidget fails the WBP compile when a name is missing, but a stale WBP can still load
-	if (ResumeButton)
-	{
-		ResumeButton->OnClicked().AddUObject(this, &ThisClass::DeactivateWidget);
-	}
-	if (QuitButton)
-	{
-		QuitButton->OnClicked().AddUObject(this, &ThisClass::QuitGame);
-	}
+	return LOCTEXT("Title", "Paused");
 }
 
-UWidget* UTaePauseMenuWidget::NativeGetDesiredFocusTarget() const
+void UTaePauseMenuWidget::BuildButtons()
 {
-	return ResumeButton;
+	AddButton(LOCTEXT("Resume", "Resume"))->OnClicked().AddUObject(this, &ThisClass::DeactivateWidget);
+	AddButton(LOCTEXT("Quit", "Quit"))->OnClicked().AddUObject(this, &ThisClass::QuitGame);
 }
+
+#undef LOCTEXT_NAMESPACE

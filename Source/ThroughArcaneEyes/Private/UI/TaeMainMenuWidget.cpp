@@ -1,23 +1,19 @@
 ﻿// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "UI/TaeMainMenuWidget.h"
-#include "CommonButtonBase.h"
+#include "UI/TaeButton.h"
 
-void UTaeMainMenuWidget::NativeOnInitialized()
+#define LOCTEXT_NAMESPACE "TaeMainMenu"
+
+FText UTaeMainMenuWidget::GetTitle() const
 {
-	Super::NativeOnInitialized();
-	// BindWidget fails the WBP compile when a name is missing, but a stale WBP can still load
-	if (PlayButton)
-	{
-		PlayButton->OnClicked().AddUObject(this, &ThisClass::DeactivateWidget);
-	}
-	if (QuitButton)
-	{
-		QuitButton->OnClicked().AddUObject(this, &ThisClass::QuitGame);
-	}
+	return LOCTEXT("Title", "Through Arcane Eyes");
 }
 
-UWidget* UTaeMainMenuWidget::NativeGetDesiredFocusTarget() const
+void UTaeMainMenuWidget::BuildButtons()
 {
-	return PlayButton;
+	AddButton(LOCTEXT("Play", "Play"))->OnClicked().AddUObject(this, &ThisClass::DeactivateWidget);
+	AddButton(LOCTEXT("Quit", "Quit"))->OnClicked().AddUObject(this, &ThisClass::QuitGame);
 }
+
+#undef LOCTEXT_NAMESPACE

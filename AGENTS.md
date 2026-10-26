@@ -77,7 +77,7 @@ When adding new input: create a `UInputAction` asset, add it as an `EditAnywhere
 - C++ classes are the **parents** of all Blueprints (`BP_TaeGameMode`, `BP_TaeCharacter`, …)
 - Blueprint-assignable config uses `TSubclassOf<T>` or `TObjectPtr<T>` with `EditDefaultsOnly`/`EditAnywhere`
 - `ATaeHud` owns all UI orchestration (`TogglePauseMenu`, `ShowVictoryScreen`, `ShowMainMenu`); `DoPause` calls it directly
-- Widgets: C++ owns the logic, the WBP owns only layout. Menus derive from `UTaeMenuWidget` (pauses the game, menu input while active) and bind their buttons with `meta = (BindWidget)` `UCommonButtonBase` properties — the WBP widget names must match (`PlayButton`, `ResumeButton`, `RestartButton`, `QuitButton`)
+- Menus have no WBP — layout is built in C++. Subclass `UTaeMenuWidget` (pauses the game, menu input while active), return a title from `GetTitle()` and call `AddButton(Label)->OnClicked().AddUObject(...)` in `BuildButtons()`. `UTaeButton` + `UTaeButtonStyle` give every button its look; `ATaeHud` defaults its menu classes to these C++ classes. Only `WBP_HUD` remains a WBP because of its MVVM bindings
 - `UTaeHudViewModel` is owned by `UTaeGameInstance` and published to the MVVM global collection — widgets must fetch it, not create their own (see [docs/EngineGotchas.md](docs/EngineGotchas.md))
 - `BP_TaeGameMode` Class Defaults own all framework class slots — the C++ constructor sets nothing
 

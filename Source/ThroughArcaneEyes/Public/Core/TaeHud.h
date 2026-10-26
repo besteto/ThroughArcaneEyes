@@ -17,6 +17,8 @@ class THROUGHARCANEEYES_API ATaeHud : public AHUD
 	GENERATED_BODY()
 
 public:
+	ATaeHud();
+
 	virtual void BeginPlay() override;
 
 	UFUNCTION(BlueprintCallable, Category = "UI")
@@ -33,7 +35,7 @@ public:
 #endif
 
 protected:
-	// Assign in BP_TaeHud
+	// Menus default to their code-built C++ classes; only HudWidgetClass needs assigning in BP_TaeHud
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UTaeMainMenuWidget> MainMenuClass;
 

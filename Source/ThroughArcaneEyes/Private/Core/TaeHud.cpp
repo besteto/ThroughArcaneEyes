@@ -10,6 +10,13 @@
 #include "Misc/DataValidation.h"
 #endif
 
+ATaeHud::ATaeHud()
+{
+	MainMenuClass = UTaeMainMenuWidget::StaticClass();
+	PauseMenuClass = UTaePauseMenuWidget::StaticClass();
+	VictoryScreenClass = UTaeVictoryWidget::StaticClass();
+}
+
 void ATaeHud::BeginPlay()
 {
 	Super::BeginPlay();

@@ -1,29 +1,25 @@
 // Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "UI/TaeVictoryWidget.h"
-#include "CommonButtonBase.h"
+#include "UI/TaeButton.h"
 #include "Kismet/GameplayStatics.h"
 
-void UTaeVictoryWidget::NativeOnInitialized()
+#define LOCTEXT_NAMESPACE "TaeVictory"
+
+FText UTaeVictoryWidget::GetTitle() const
 {
-	Super::NativeOnInitialized();
-	// BindWidget fails the WBP compile when a name is missing, but a stale WBP can still load
-	if (RestartButton)
-	{
-		RestartButton->OnClicked().AddUObject(this, &ThisClass::Restart);
-	}
-	if (QuitButton)
-	{
-		QuitButton->OnClicked().AddUObject(this, &ThisClass::QuitGame);
-	}
+	return LOCTEXT("Title", "The Land Is Restored");
 }
 
-UWidget* UTaeVictoryWidget::NativeGetDesiredFocusTarget() const
+void UTaeVictoryWidget::BuildButtons()
 {
-	return RestartButton;
+	AddButton(LOCTEXT("Restart", "Restart"))->OnClicked().AddUObject(this, &ThisClass::Restart);
+	AddButton(LOCTEXT("Quit", "Quit"))->OnClicked().AddUObject(this, &ThisClass::QuitGame);
 }
 
 void UTaeVictoryWidget::Restart()
 {
 	UGameplayStatics::OpenLevel(this, FName(UGameplayStatics::GetCurrentLevelName(this)));
 }
+
+#undef LOCTEXT_NAMESPACE

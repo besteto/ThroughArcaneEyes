@@ -7,7 +7,7 @@
 #include "TaePauseMenuWidget.generated.h"
 
 // In-game pause menu. Resume (or the CommonUI back action) closes it.
-UCLASS(Abstract)
+UCLASS()
 class THROUGHARCANEEYES_API UTaePauseMenuWidget : public UTaeMenuWidget
 {
 	GENERATED_BODY()
@@ -16,12 +16,6 @@ public:
 	UTaePauseMenuWidget();
 
 protected:
-	virtual void NativeOnInitialized() override;
-	virtual UWidget* NativeGetDesiredFocusTarget() const override;
-
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UCommonButtonBase> ResumeButton;
-
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UCommonButtonBase> QuitButton;
+	virtual FText GetTitle() const override;
+	virtual void BuildButtons() override;
 };
