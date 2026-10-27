@@ -72,10 +72,12 @@ When adding new input: create a `UInputAction` asset, add it as an `EditAnywhere
 
 ## Blueprint / C++ Interaction
 
+**C++ first — as little Blueprint as possible.** All behaviour lives in C++. Blueprints are thin data subclasses that assign assets and tuning values; event graphs stay empty. Don't add `BlueprintImplementableEvent`/`BlueprintNativeEvent` hooks for logic C++ can own. Assets with no C++ form (Niagara systems, materials, widget layouts, `GC_` cue assets) are authored in the editor.
+
 - C++ classes are the **parents** of all Blueprints (`BP_TaeGameMode`, `BP_TaeCharacter`, …)
 - Blueprint-assignable config uses `TSubclassOf<T>` or `TObjectPtr<T>` with `EditDefaultsOnly`/`EditAnywhere`
-- `BlueprintImplementableEvent` is used sparingly — currently only `ATaePlayerController::OnPauseRequested`, which BP routes to `ATaeHud::TogglePauseMenu`
-- `ATaeHud` owns all UI orchestration (`TogglePauseMenu`, `ShowVictoryScreen`, `ShowMainMenu`); widgets derive from `UTaeActivatableWidget`
+- `ATaeHud` owns all UI orchestration (`TogglePauseMenu`, `ShowVictoryScreen`, `ShowMainMenu`); `DoPause` calls it directly
+- Menus have no WBP — layout is built in C++. Subclass `UTaeMenuWidget` (pauses the game, menu input while active), return a title from `GetTitle()` and call `AddButton(Label)->OnClicked().AddUObject(...)` in `BuildButtons()`. `UTaeButton` + `UTaeButtonStyle` give every button its look; `ATaeHud` defaults its menu classes to these C++ classes. Only `WBP_HUD` remains a WBP because of its MVVM bindings
 - `UTaeHudViewModel` is owned by `UTaeGameInstance` and published to the MVVM global collection — widgets must fetch it, not create their own (see [docs/EngineGotchas.md](docs/EngineGotchas.md))
 - `BP_TaeGameMode` Class Defaults own all framework class slots — the C++ constructor sets nothing
 
@@ -156,16 +158,16 @@ Close the editor first — UBT refuses to build while Live Coding is active, and
 
 ```powershell
 # Build the editor target
-& 'D:\EpicGames\UE_5.8\Engine\Build\BatchFiles\Build.bat' ThroughArcaneEyesEditor Win64 Development -Project="D:\PetProjects\ThroughArcaneEyes\ThroughArcaneEyes.uproject" -WaitMutex
+& 'D:\EpicGames\UE_5.8\Engine\Build\BatchFiles\Build.bat' ThroughArcaneEyesEditor Win64 Development -Project="D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" -WaitMutex
 
 # Run all automation tests (single test: use its full name, e.g. ThroughArcaneEyes.GAS.ManaExhaustion)
-& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\ThroughArcaneEyes\ThroughArcaneEyes.uproject" -ExecCmds="Automation RunTests ThroughArcaneEyes; Quit" -unattended -nopause -nullrhi -nosplash -log
+& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" -ExecCmds="Automation RunTests ThroughArcaneEyes; Quit" -unattended -nopause -nullrhi -nosplash -log
 
 # Headless game boot — runs GameInstance::Init and world BeginPlay; then read Saved/Logs/ThroughArcaneEyes.log
-& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\ThroughArcaneEyes\ThroughArcaneEyes.uproject" /Game/Maps/WorldNull -game -nullrhi -unattended -nosplash -log -ExecCmds="quit"
+& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" /Game/Maps/WorldNull -game -nullrhi -unattended -nosplash -log -ExecCmds="quit"
 
 # Editor asset scripts
-& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\ThroughArcaneEyes\ThroughArcaneEyes.uproject" -run=pythonscript -script="<Tools/Python/script.py>" -unattended -nopause -nosplash
+& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" -run=pythonscript -script="<Tools/Python/script.py>" -unattended -nopause -nosplash
 ```
 
 Claude Code wraps these as the `/compile`, `/test` and `/boot` skills in `.claude/skills/`. Prefer the headless boot over asking the user to PIE when checking runtime wiring. Tests use `IMPLEMENT_SIMPLE_AUTOMATION_TEST` with `EditorContext | ProductFilter`; tests needing a world share `Private/Tests/TaeTestWorld.h`. CQTest (`TEST_CLASS`) is available if fixtures get heavier.

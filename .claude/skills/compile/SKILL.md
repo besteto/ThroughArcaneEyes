@@ -8,7 +8,7 @@ allowed-tools: Bash(tasklist*), Bash(powershell.exe -NoProfile -Command *)
 2. Run in the background (takes ~1–5 min), writing the full log to the scratchpad:
 
 ```bash
-powershell.exe -NoProfile -Command "& 'D:\EpicGames\UE_5.8\Engine\Build\BatchFiles\Build.bat' ThroughArcaneEyesEditor Win64 Development -Project='D:\PetProjects\ThroughArcaneEyes\ThroughArcaneEyes.uproject' -WaitMutex $ARGUMENTS"
+powershell.exe -NoProfile -Command "& 'D:\EpicGames\UE_5.8\Engine\Build\BatchFiles\Build.bat' ThroughArcaneEyesEditor Win64 Development -Project='D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject' -WaitMutex $ARGUMENTS"
 ```
 
 Pass `-DisableUnity` as the argument for a non-unity check before merging a branch.

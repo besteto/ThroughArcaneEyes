@@ -26,8 +26,8 @@ public class ThroughArcaneEyes : ModuleRules
 		// Cameras
 		PublicDependencyModuleNames.AddRange(new string[] { "GameplayCameras" });
 		
-		// Uncomment if you are using Slate UI
-		// PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
+		// Slate brushes for code-built widgets
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
 		
 		// Uncomment if you are using online features
 		// PrivateDependencyModuleNames.Add("OnlineSubsystem");

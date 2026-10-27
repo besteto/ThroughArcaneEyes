@@ -230,7 +230,7 @@ Run the suite headlessly:
 
 ```powershell
 & 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
-  "D:\PetProjects\ThroughArcaneEyes\ThroughArcaneEyes.uproject" `
+  "D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" `
   -ExecCmds="Automation RunTests ThroughArcaneEyes; Quit" `
   -unattended -nopause -nullrhi -nosplash -log
 ```

@@ -3,11 +3,16 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "UI/TaeActivatableWidget.h"
+#include "UI/TaeMenuWidget.h"
 #include "TaeMainMenuWidget.generated.h"
 
-UCLASS(Abstract)
-class THROUGHARCANEEYES_API UTaeMainMenuWidget : public UTaeActivatableWidget
+// Title menu shown at startup. Play dismisses it into the game.
+UCLASS()
+class THROUGHARCANEEYES_API UTaeMainMenuWidget : public UTaeMenuWidget
 {
 	GENERATED_BODY()
+
+protected:
+	virtual FText GetTitle() const override;
+	virtual void BuildButtons() override;
 };
