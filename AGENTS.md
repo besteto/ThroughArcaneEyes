@@ -158,16 +158,16 @@ Close the editor first — UBT refuses to build while Live Coding is active, and
 
 ```powershell
 # Build the editor target
-& 'D:\EpicGames\UE_5.8\Engine\Build\BatchFiles\Build.bat' ThroughArcaneEyesEditor Win64 Development -Project="D:\PetProjects\ThroughArcaneEyes\ThroughArcaneEyes.uproject" -WaitMutex
+& 'D:\EpicGames\UE_5.8\Engine\Build\BatchFiles\Build.bat' ThroughArcaneEyesEditor Win64 Development -Project="D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" -WaitMutex
 
 # Run all automation tests (single test: use its full name, e.g. ThroughArcaneEyes.GAS.ManaExhaustion)
-& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\ThroughArcaneEyes\ThroughArcaneEyes.uproject" -ExecCmds="Automation RunTests ThroughArcaneEyes; Quit" -unattended -nopause -nullrhi -nosplash -log
+& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" -ExecCmds="Automation RunTests ThroughArcaneEyes; Quit" -unattended -nopause -nullrhi -nosplash -log
 
 # Headless game boot — runs GameInstance::Init and world BeginPlay; then read Saved/Logs/ThroughArcaneEyes.log
-& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\ThroughArcaneEyes\ThroughArcaneEyes.uproject" /Game/Maps/WorldNull -game -nullrhi -unattended -nosplash -log -ExecCmds="quit"
+& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" /Game/Maps/WorldNull -game -nullrhi -unattended -nosplash -log -ExecCmds="quit"
 
 # Editor asset scripts
-& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\ThroughArcaneEyes\ThroughArcaneEyes.uproject" -run=pythonscript -script="<Tools/Python/script.py>" -unattended -nopause -nosplash
+& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" -run=pythonscript -script="<Tools/Python/script.py>" -unattended -nopause -nosplash
 ```
 
 Claude Code wraps these as the `/compile`, `/test` and `/boot` skills in `.claude/skills/`. Prefer the headless boot over asking the user to PIE when checking runtime wiring. Tests use `IMPLEMENT_SIMPLE_AUTOMATION_TEST` with `EditorContext | ProductFilter`; tests needing a world share `Private/Tests/TaeTestWorld.h`. CQTest (`TEST_CLASS`) is available if fixtures get heavier.
