@@ -18,11 +18,6 @@ void ATaeInteractableSpawner::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (InteractablePool.IsEmpty())
-	{
-		UE_LOG(LogTae, Warning, TEXT("[InteractableSpawner] InteractablePool is empty — only guaranteed points will spawn"));
-	}
-
 	FRandomStream Stream(Seed);
 
 	for (const TObjectPtr<ATaeInteractableSpawnPoint>& Point : SpawnPoints)
@@ -86,9 +81,13 @@ EDataValidationResult ATaeInteractableSpawner::IsDataValid(FDataValidationContex
 		Context.AddError(FText::FromString(TEXT("SpawnPoints is empty — assign ATaeInteractableSpawnPoint actors")));
 		Result = EDataValidationResult::Invalid;
 	}
-	if (InteractablePool.IsEmpty())
+	const bool bAnyGuaranteed = SpawnPoints.ContainsByPredicate([](const TObjectPtr<ATaeInteractableSpawnPoint>& Point)
 	{
-		Context.AddError(FText::FromString(TEXT("InteractablePool is empty — assign at least one interactable class")));
+		return Point && Point->GetGuaranteedClass();
+	});
+	if (InteractablePool.IsEmpty() && !bAnyGuaranteed)
+	{
+		Context.AddError(FText::FromString(TEXT("InteractablePool is empty and no spawn point has a GuaranteedClass — assign an interactable class")));
 		Result = EDataValidationResult::Invalid;
 	}
 

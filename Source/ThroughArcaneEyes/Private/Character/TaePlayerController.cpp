@@ -117,6 +117,7 @@ void ATaePlayerController::SetPawn(APawn* InPawn)
 	VM->SetMaxMana(ASC->GetNumericAttribute(UTaeManaAttributeSet::GetMaxManaAttribute()));
 	VM->SetMana(ASC->GetNumericAttribute(UTaeManaAttributeSet::GetManaAttribute()));
 	VM->SetExhausted(ASC->HasMatchingGameplayTag(TAG_Arcane_Exhausted));
+	VM->SetSaplings(OwnerCharacter->GetSaplings());
 }
 
 void ATaePlayerController::DoMove(const FInputActionInstance& Action)
