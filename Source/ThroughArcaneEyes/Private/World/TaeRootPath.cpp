@@ -6,6 +6,7 @@
 #include "Components/TaeStateComponent.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
+#include "World/TaeArcaneStencil.h"
 #include "World/TaeConnectionTypes.h"
 #include "World/TaeRevealSubsystem.h"
 
@@ -208,6 +209,10 @@ void ATaeRootPath::RefreshSegments()
 		const bool bCollides = bGrown;
 
 		Segment->SetVisibility(bVisible);
+
+		// Ungrown segments glow through rock while Arcane is active
+		Segment->SetCustomDepthStencilValue(TaeArcaneStencil::Target);
+		Segment->SetRenderCustomDepth(bArcaneActive && !bGrown);
 		Segment->SetCollisionEnabled(bCollides
 			? ECollisionEnabled::QueryAndPhysics
 			: ECollisionEnabled::NoCollision);

@@ -20,15 +20,25 @@ void ATaeInteractableSpawner::BeginPlay()
 
 	if (InteractablePool.IsEmpty())
 	{
-		UE_LOG(LogTae, Warning, TEXT("[InteractableSpawner] InteractablePool is empty — nothing will spawn"));
-		return;
+		UE_LOG(LogTae, Warning, TEXT("[InteractableSpawner] InteractablePool is empty — only guaranteed points will spawn"));
 	}
 
 	FRandomStream Stream(Seed);
 
 	for (const TObjectPtr<ATaeInteractableSpawnPoint>& Point : SpawnPoints)
 	{
-		if (!Point || Stream.FRand() > SpawnChance)
+		if (!Point)
+		{
+			continue;
+		}
+
+		if (const TSubclassOf<AActor> Guaranteed = Point->GetGuaranteedClass())
+		{
+			GetWorld()->SpawnActor<AActor>(Guaranteed, Point->GetActorTransform());
+			continue;
+		}
+
+		if (InteractablePool.IsEmpty() || Stream.FRand() > SpawnChance)
 		{
 			continue;
 		}

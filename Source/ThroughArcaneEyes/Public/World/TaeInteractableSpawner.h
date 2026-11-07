@@ -42,6 +42,8 @@ protected:
 #endif
 
 private:
+	friend class FTaeSaplingSpawnTest;
+
 	TSubclassOf<AActor> PickWeightedClass(FRandomStream& Stream) const;
 
 	// Markers this spawner rolls against — assign all ATaeInteractableSpawnPoint actors for this island

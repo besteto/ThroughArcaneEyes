@@ -3,6 +3,9 @@
 #include "World/TaeRootAnchor.h"
 #include "World/TaeRootPath.h"
 #include "World/TaeRevealSubsystem.h"
+#include "World/TaeArcaneStencil.h"
+#include "World/TaeConnectionTypes.h"
+#include "Components/TaeStateComponent.h"
 #include "Components/SphereComponent.h"
 
 #if WITH_EDITOR
@@ -18,6 +21,8 @@ ATaeRootAnchor::ATaeRootAnchor()
 	ChannelRange->SetSphereRadius(200.f);
 	ChannelRange->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	ChannelRange->SetCollisionResponseToAllChannels(ECR_Overlap);
+
+	StateComponent = CreateDefaultSubobject<UTaeStateComponent>(TEXT("StateComponent"));
 }
 
 void ATaeRootAnchor::BeginPlay()
@@ -27,6 +32,37 @@ void ATaeRootAnchor::BeginPlay()
 	if (UTaeRevealSubsystem* Reveal = GetWorld()->GetSubsystem<UTaeRevealSubsystem>())
 	{
 		Reveal->RegisterTarget(this, ETaeRevealKind::Anchor);
+	}
+
+	StateComponent->OnArcaneStateChanged.AddDynamic(this, &ATaeRootAnchor::OnArcaneStateChanged);
+	if (Path)
+	{
+		Path->OnConnectionStateChanged.AddDynamic(this, &ATaeRootAnchor::OnPathStateChanged);
+	}
+}
+
+void ATaeRootAnchor::OnArcaneStateChanged(const bool bInArcaneActive)
+{
+	bArcaneActive = bInArcaneActive;
+	RefreshCustomDepth();
+}
+
+void ATaeRootAnchor::OnPathStateChanged(ATaeRootPath*, ETaeConnectionState)
+{
+	RefreshCustomDepth();
+}
+
+void ATaeRootAnchor::RefreshCustomDepth()
+{
+	const bool bRestored = Path && Path->GetConnectionState() == ETaeConnectionState::Restored;
+	const bool bGlow = bArcaneActive && !bRestored;
+
+	TArray<UPrimitiveComponent*> Primitives;
+	GetComponents(Primitives);
+	for (UPrimitiveComponent* Primitive : Primitives)
+	{
+		Primitive->SetCustomDepthStencilValue(TaeArcaneStencil::Target);
+		Primitive->SetRenderCustomDepth(bGlow);
 	}
 }
 
