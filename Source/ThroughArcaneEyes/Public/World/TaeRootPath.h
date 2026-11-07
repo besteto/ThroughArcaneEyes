@@ -45,6 +45,10 @@ public:
 	float GetGrowthAlpha() const { return GrowthAlpha; }
 	ETaeConnectionState GetConnectionState() const { return ConnectionState; }
 
+	// A path counts as planted once a sapling was spent on it, or once it has started growing.
+	bool IsPlanted() const { return bPlanted || ConnectionState != ETaeConnectionState::Broken; }
+	void Plant() { bPlanted = true; }
+
 	// Distance along the spline where the growing tip sits. Alpha is clamped and a degenerate spline
 	// yields zero, so the front never runs off either end. Static and spline-free so it can be tested
 	// directly.
@@ -105,6 +109,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "RootPath")
 	ETaeConnectionState ConnectionState = ETaeConnectionState::Broken;
+
+	UPROPERTY(VisibleAnywhere, Category = "RootPath")
+	bool bPlanted = false;
 
 	bool bArcaneActive = false;
 };

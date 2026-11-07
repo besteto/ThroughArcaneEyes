@@ -24,3 +24,13 @@ struct THROUGHARCANEEYES_API FTaeGrowthStep
 	// Maps an alpha to its connection state.
 	static ETaeConnectionState StateFor(float Alpha);
 };
+
+// Pure planting rules: a sapling is spent once per path, before its first growth.
+struct THROUGHARCANEEYES_API FTaePlantingRules
+{
+	// True only for a broken, unplanted path while the player holds a sapling.
+	static bool CanPlant(ETaeConnectionState State, bool bPlanted, int32 Saplings);
+
+	// True when the path is planted (or already half grown) and not yet restored.
+	static bool CanGrow(ETaeConnectionState State, bool bPlanted);
+};

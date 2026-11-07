@@ -35,7 +35,9 @@ bool UGA_GrowRoot::CanActivateAbility(
 		return false;
 	}
 
-	return FindAnchorInRange(ActorInfo) != nullptr;
+	const ATaeRootAnchor* Anchor = FindAnchorInRange(ActorInfo);
+	const ATaeRootPath* Path = Anchor ? Anchor->GetPath() : nullptr;
+	return Path && FTaePlantingRules::CanGrow(Path->GetConnectionState(), Path->IsPlanted());
 }
 
 ATaeRootAnchor* UGA_GrowRoot::FindAnchorInRange(const FGameplayAbilityActorInfo* ActorInfo) const

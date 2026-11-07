@@ -19,3 +19,13 @@ ETaeConnectionState FTaeGrowthStep::StateFor(const float Alpha)
 	}
 	return ETaeConnectionState::Broken;
 }
+
+bool FTaePlantingRules::CanPlant(const ETaeConnectionState State, const bool bPlanted, const int32 Saplings)
+{
+	return State == ETaeConnectionState::Broken && !bPlanted && Saplings > 0;
+}
+
+bool FTaePlantingRules::CanGrow(const ETaeConnectionState State, const bool bPlanted)
+{
+	return State != ETaeConnectionState::Restored && (bPlanted || State == ETaeConnectionState::Growing);
+}
