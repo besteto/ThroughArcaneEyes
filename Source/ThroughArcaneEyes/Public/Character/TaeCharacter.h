@@ -27,10 +27,21 @@ public:
 	FGameplayAbilitySpecHandle GetSpectralShiftHandle() const { return SpectralShiftHandle; }
 	FGameplayAbilitySpecHandle GetGrowRootHandle() const { return GrowRootHandle; }
 
+	int32 GetSaplings() const { return Saplings; }
+	void AddSapling();
+	// False and no change when out of saplings
+	bool TrySpendSapling();
+
 protected:
 	virtual void BeginPlay() override;
 
 private:
+	void PushSaplingsToHud() const;
+
+	// Planting stock — spent by growing a root, found in the world
+	UPROPERTY(VisibleAnywhere, Category = "Saplings")
+	int32 Saplings = 0;
+
 	// Spring arm — close over-the-shoulder offset; rotation follows controller
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<USpringArmComponent> SpringArm;
