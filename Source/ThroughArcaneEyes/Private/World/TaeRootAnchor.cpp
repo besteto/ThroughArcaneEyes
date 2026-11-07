@@ -2,6 +2,7 @@
 
 #include "World/TaeRootAnchor.h"
 #include "World/TaeRootPath.h"
+#include "World/TaeRevealSubsystem.h"
 #include "Components/SphereComponent.h"
 
 #if WITH_EDITOR
@@ -17,6 +18,29 @@ ATaeRootAnchor::ATaeRootAnchor()
 	ChannelRange->SetSphereRadius(200.f);
 	ChannelRange->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	ChannelRange->SetCollisionResponseToAllChannels(ECR_Overlap);
+}
+
+void ATaeRootAnchor::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (UTaeRevealSubsystem* Reveal = GetWorld()->GetSubsystem<UTaeRevealSubsystem>())
+	{
+		Reveal->RegisterTarget(this, ETaeRevealKind::Anchor);
+	}
+}
+
+void ATaeRootAnchor::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UWorld* World = GetWorld())
+	{
+		if (UTaeRevealSubsystem* Reveal = World->GetSubsystem<UTaeRevealSubsystem>())
+		{
+			Reveal->UnregisterTarget(this);
+		}
+	}
+
+	Super::EndPlay(EndPlayReason);
 }
 
 #if WITH_EDITOR

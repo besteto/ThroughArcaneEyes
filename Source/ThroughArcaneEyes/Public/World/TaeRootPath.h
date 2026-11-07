@@ -58,11 +58,16 @@ public:
 	// path work it out would mean giving it a tick it does not otherwise need.
 	void SetGrowing(bool bNewGrowing);
 
+	// World-space points along the spline, SamplesPerSegment per segment plus the final point. Input
+	// for the arcane overlay. Empty for an empty spline or SamplesPerSegment < 1.
+	void GetSplinePoints(TArray<FVector>& OutWorldPoints, int32 SamplesPerSegment) const;
+
 	UPROPERTY(BlueprintAssignable, Category = "RootPath")
 	FOnConnectionStateChanged OnConnectionStateChanged;
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 #if WITH_EDITOR
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;

@@ -26,6 +26,10 @@ public:
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
 #endif
 
+protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 private:
 	UPROPERTY(VisibleAnywhere, Category = "RootAnchor")
 	TObjectPtr<USphereComponent> ChannelRange;

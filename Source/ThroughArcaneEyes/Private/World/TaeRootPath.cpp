@@ -7,6 +7,7 @@
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "World/TaeConnectionTypes.h"
+#include "World/TaeRevealSubsystem.h"
 
 #if WITH_EDITOR
 #include "Misc/DataValidation.h"
@@ -77,9 +78,50 @@ void ATaeRootPath::RebuildSplineMeshes()
 	}
 }
 
+void ATaeRootPath::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UWorld* World = GetWorld())
+	{
+		if (UTaeRevealSubsystem* Reveal = World->GetSubsystem<UTaeRevealSubsystem>())
+		{
+			Reveal->UnregisterPath(this);
+		}
+	}
+
+	Super::EndPlay(EndPlayReason);
+}
+
+void ATaeRootPath::GetSplinePoints(TArray<FVector>& OutWorldPoints, int32 SamplesPerSegment) const
+{
+	OutWorldPoints.Reset();
+	const int32 NumPoints = Spline ? Spline->GetNumberOfSplinePoints() : 0;
+	if (NumPoints < 1 || SamplesPerSegment < 1)
+	{
+		return;
+	}
+
+	const int32 NumSegments = Spline->IsClosedLoop() ? NumPoints : NumPoints - 1;
+	for (int32 Segment = 0; Segment < NumSegments; ++Segment)
+	{
+		const float Start = Spline->GetDistanceAlongSplineAtSplinePoint(Segment);
+		const float End = (Segment + 1 < NumPoints) ? Spline->GetDistanceAlongSplineAtSplinePoint(Segment + 1) : Spline->GetSplineLength();
+		for (int32 Sample = 0; Sample < SamplesPerSegment; ++Sample)
+		{
+			const float Distance = FMath::Lerp(Start, End, static_cast<float>(Sample) / SamplesPerSegment);
+			OutWorldPoints.Add(Spline->GetLocationAtDistanceAlongSpline(Distance, ESplineCoordinateSpace::World));
+		}
+	}
+	OutWorldPoints.Add(Spline->GetLocationAtDistanceAlongSpline(Spline->GetSplineLength(), ESplineCoordinateSpace::World));
+}
+
 void ATaeRootPath::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (UTaeRevealSubsystem* Reveal = GetWorld()->GetSubsystem<UTaeRevealSubsystem>())
+	{
+		Reveal->RegisterPath(this);
+	}
 
 	StateComponent->OnArcaneStateChanged.AddDynamic(this, &ATaeRootPath::OnArcaneStateChanged);
 
