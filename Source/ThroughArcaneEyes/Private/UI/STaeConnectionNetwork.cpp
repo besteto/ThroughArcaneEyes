@@ -44,8 +44,6 @@ namespace TaeConstellation
 	// Chromatic split: red and blue passes offset this far (times blend alpha) either side of the base
 	constexpr float FringeOffset = 2.f;
 	constexpr float FringeOpacity = 0.45f;
-	const FLinearColor FringeRed(1.f, 0.15f, 0.2f);
-	const FLinearColor FringeBlue(0.2f, 0.35f, 1.f);
 
 	// Pulse quantised like M_SpectralEdge: Floor(Time * Steps) / Steps
 	constexpr double PulseSteps = 4.0;
@@ -124,7 +122,7 @@ int32 STaeConnectionNetwork::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 	const double SteppedTime = FMath::Floor(Args.GetCurrentTime() * TaeConstellation::PulseSteps) / TaeConstellation::PulseSteps;
 	const float Pulse = 0.5f + 0.5f * static_cast<float>(FMath::Sin(UE_TWO_PI * TaeConstellation::PulseHz * SteppedTime));
 
-	const FPaintContext Ctx{ AllottedGeometry, OutDrawElements, LayerId, BlendAlpha };
+	const FPaintContext Ctx{ AllottedGeometry, OutDrawElements, LayerId, BlendAlpha, Palette->FringeRed, Palette->FringeBlue };
 	PaintPaths(Ctx, View, *Palette, *Reveal);
 	PaintTargets(Ctx, View, *Palette, *Reveal, Pulse);
 	return LayerId;
@@ -256,13 +254,13 @@ void STaeConnectionNetwork::DrawLines(const FPaintContext& Ctx, const TArray<FVe
 
 	for (int32 i = 0; i < Colors.Num(); ++i)
 	{
-		Pass[i] = TaeConstellation::Fringe(TaeConstellation::FringeRed, Colors[i]) * FLinearColor(1.f, 1.f, 1.f, Ctx.BlendAlpha);
+		Pass[i] = TaeConstellation::Fringe(Ctx.FringeRed, Colors[i]) * FLinearColor(1.f, 1.f, 1.f, Ctx.BlendAlpha);
 	}
 	FSlateDrawElement::MakeLines(Ctx.Elements, Ctx.LayerId, Ctx.Geometry.ToOffsetPaintGeometry(FVector2f(-Offset, 0.f)), Points, Pass, ESlateDrawEffect::None, FLinearColor::White, true, Thickness);
 
 	for (int32 i = 0; i < Colors.Num(); ++i)
 	{
-		Pass[i] = TaeConstellation::Fringe(TaeConstellation::FringeBlue, Colors[i]) * FLinearColor(1.f, 1.f, 1.f, Ctx.BlendAlpha);
+		Pass[i] = TaeConstellation::Fringe(Ctx.FringeBlue, Colors[i]) * FLinearColor(1.f, 1.f, 1.f, Ctx.BlendAlpha);
 	}
 	FSlateDrawElement::MakeLines(Ctx.Elements, Ctx.LayerId, Ctx.Geometry.ToOffsetPaintGeometry(FVector2f(Offset, 0.f)), Points, Pass, ESlateDrawEffect::None, FLinearColor::White, true, Thickness);
 
@@ -309,8 +307,8 @@ void STaeConnectionNetwork::DrawNode(const FPaintContext& Ctx, const FVector2f& 
 			Ctx.Geometry.ToPaintGeometry(Size, FSlateLayoutTransform(TopLeft + FVector2f(DX, 0.f))),
 			&NodeBrush, ESlateDrawEffect::None, Tint * Alpha);
 	};
-	Box(-Offset, TaeConstellation::Fringe(TaeConstellation::FringeRed, Color));
-	Box(Offset, TaeConstellation::Fringe(TaeConstellation::FringeBlue, Color));
+	Box(-Offset, TaeConstellation::Fringe(Ctx.FringeRed, Color));
+	Box(Offset, TaeConstellation::Fringe(Ctx.FringeBlue, Color));
 	Box(0.f, Color);
 }
 

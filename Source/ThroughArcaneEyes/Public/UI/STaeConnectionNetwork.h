@@ -55,6 +55,8 @@ private:
 		FSlateWindowElementList& Elements;
 		int32 LayerId = 0;
 		float BlendAlpha = 0.f;
+		FLinearColor FringeRed = FLinearColor::Red;    // from the palette
+		FLinearColor FringeBlue = FLinearColor::Blue;
 	};
 
 	static FProjectedPoint Project(const FFrameView& View, const FVector& World);
