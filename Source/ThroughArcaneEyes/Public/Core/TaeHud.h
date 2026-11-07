@@ -10,6 +10,8 @@ class UTaeMainMenuWidget;
 class UTaePauseMenuWidget;
 class UTaeVictoryWidget;
 class UUserWidget;
+class ULocalPlayer;
+class STaeConnectionNetwork;
 
 UCLASS()
 class THROUGHARCANEEYES_API ATaeHud : public AHUD
@@ -20,6 +22,7 @@ public:
 	ATaeHud();
 
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	UFUNCTION(BlueprintCallable, Category = "UI")
 	void TogglePauseMenu();
@@ -60,4 +63,11 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UTaeVictoryWidget> VictoryScreen;
+
+	void AddConnectionNetwork();
+	void RemoveConnectionNetwork();
+
+	// Arcane Vision overlay — a raw Slate widget in the player's screen layer, under every UMG widget
+	TSharedPtr<STaeConnectionNetwork> ConnectionNetwork;
+	TWeakObjectPtr<ULocalPlayer> ConnectionNetworkPlayer;
 };

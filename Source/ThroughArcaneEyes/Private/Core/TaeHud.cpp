@@ -5,6 +5,11 @@
 #include "UI/TaePauseMenuWidget.h"
 #include "UI/TaeVictoryWidget.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/STaeConnectionNetwork.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 
 #if WITH_EDITOR
 #include "Misc/DataValidation.h"
@@ -40,6 +45,51 @@ void ATaeHud::BeginPlay()
 		}
 	}
 
+	AddConnectionNetwork();
+}
+
+void ATaeHud::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	RemoveConnectionNetwork();
+	Super::EndPlay(EndPlayReason);
+}
+
+// Below WBP_HUD (0), the main menu (1) and the pause/victory screens (2). It goes into the same
+// player layer as those (AddToPlayerScreen) rather than AddViewportWidgetContent: the viewport
+// overlay sits above the whole player layer, so no ZOrder there could keep menus on top.
+static constexpr int32 ConnectionNetworkZOrder = -1;
+
+void ATaeHud::AddConnectionNetwork()
+{
+	APlayerController* PC = GetOwningPlayerController();
+	ULocalPlayer* LocalPlayer = PC && PC->IsLocalController() ? PC->GetLocalPlayer() : nullptr;
+	// The world's own viewport, not GEngine->GameViewport, so each PIE client gets its own overlay
+	UGameViewportClient* Viewport = GetWorld() ? GetWorld()->GetGameViewport() : nullptr;
+	if (!LocalPlayer || !Viewport)
+	{
+		return;
+	}
+
+	ConnectionNetwork = SNew(STaeConnectionNetwork).PlayerController(PC);
+	ConnectionNetworkPlayer = LocalPlayer;
+	Viewport->AddViewportWidgetForPlayer(LocalPlayer, ConnectionNetwork.ToSharedRef(), ConnectionNetworkZOrder);
+}
+
+void ATaeHud::RemoveConnectionNetwork()
+{
+	if (!ConnectionNetwork.IsValid())
+	{
+		return;
+	}
+
+	ULocalPlayer* LocalPlayer = ConnectionNetworkPlayer.Get();
+	UGameViewportClient* Viewport = GetWorld() ? GetWorld()->GetGameViewport() : nullptr;
+	if (LocalPlayer && Viewport)
+	{
+		Viewport->RemoveViewportWidgetForPlayer(LocalPlayer, ConnectionNetwork.ToSharedRef());
+	}
+	ConnectionNetwork.Reset();
+	ConnectionNetworkPlayer.Reset();
 }
 
 

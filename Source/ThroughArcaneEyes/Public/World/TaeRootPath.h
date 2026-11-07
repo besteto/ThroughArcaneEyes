@@ -45,6 +45,10 @@ public:
 	float GetGrowthAlpha() const { return GrowthAlpha; }
 	ETaeConnectionState GetConnectionState() const { return ConnectionState; }
 
+	// A path counts as planted once a sapling was spent on it, or once it has started growing.
+	bool IsPlanted() const { return bPlanted || ConnectionState != ETaeConnectionState::Broken; }
+	void Plant() { bPlanted = true; }
+
 	// Distance along the spline where the growing tip sits. Alpha is clamped and a degenerate spline
 	// yields zero, so the front never runs off either end. Static and spline-free so it can be tested
 	// directly.
@@ -54,11 +58,16 @@ public:
 	// path work it out would mean giving it a tick it does not otherwise need.
 	void SetGrowing(bool bNewGrowing);
 
+	// World-space points along the spline, SamplesPerSegment per segment plus the final point. Input
+	// for the arcane overlay. Empty for an empty spline or SamplesPerSegment < 1.
+	void GetSplinePoints(TArray<FVector>& OutWorldPoints, int32 SamplesPerSegment) const;
+
 	UPROPERTY(BlueprintAssignable, Category = "RootPath")
 	FOnConnectionStateChanged OnConnectionStateChanged;
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 #if WITH_EDITOR
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
@@ -105,6 +114,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "RootPath")
 	ETaeConnectionState ConnectionState = ETaeConnectionState::Broken;
+
+	UPROPERTY(VisibleAnywhere, Category = "RootPath")
+	bool bPlanted = false;
 
 	bool bArcaneActive = false;
 };

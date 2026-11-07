@@ -18,7 +18,15 @@ class THROUGHARCANEEYES_API ATaeInteractableSpawnPoint : public AActor
 public:
 	ATaeInteractableSpawnPoint();
 
+	// When set, the spawner always spawns exactly this class here and skips the SpawnChance roll
+	TSubclassOf<AActor> GetGuaranteedClass() const { return GuaranteedClass; }
+
 private:
+	friend class FTaeSaplingSpawnTest;
+
+	UPROPERTY(EditInstanceOnly, Category = "Interactable")
+	TSubclassOf<AActor> GuaranteedClass;
+
 	UPROPERTY(VisibleAnywhere, Category = "Interactable")
 	TObjectPtr<USceneComponent> Root;
 

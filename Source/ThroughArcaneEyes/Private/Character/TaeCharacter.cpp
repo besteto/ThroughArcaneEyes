@@ -7,6 +7,9 @@
 #include "GAS/TaeManaAttributeSet.h"
 #include "Abilities/GameplayAbility.h"
 #include "ThroughArcaneEyes.h"
+#include "Core/TaeGameInstance.h"
+#include "UI/TaeHudViewModel.h"
+#include "Engine/World.h"
 
 ATaeCharacter::ATaeCharacter()
 {
@@ -52,5 +55,33 @@ void ATaeCharacter::BeginPlay()
 	else
 	{
 		UE_LOG(LogTae, Warning, TEXT("[Character] GrowRootAbility is NULL — assign it in BP_Hero Class Defaults"));
+	}
+}
+
+void ATaeCharacter::AddSapling()
+{
+	++Saplings;
+	PushSaplingsToHud();
+}
+
+bool ATaeCharacter::TrySpendSapling()
+{
+	if (Saplings <= 0)
+	{
+		return false;
+	}
+	--Saplings;
+	PushSaplingsToHud();
+	return true;
+}
+
+void ATaeCharacter::PushSaplingsToHud() const
+{
+	// Test worlds have no game instance
+	const UWorld* World = GetWorld();
+	const UTaeGameInstance* GI = World ? World->GetGameInstance<UTaeGameInstance>() : nullptr;
+	if (UTaeHudViewModel* VM = GI ? GI->GetHudViewModel() : nullptr)
+	{
+		VM->SetSaplings(Saplings);
 	}
 }

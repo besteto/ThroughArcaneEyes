@@ -32,6 +32,7 @@ Targets: `ThroughArcaneEyes.Target.cs` (Game) and `ThroughArcaneEyesEditor.Targe
 | UObject/Component | `U` + `Tae` | `UTaeGameInstance`, `UTaeGroveComponent` |
 | Gameplay Ability | `UGA_` | `UGA_SpectralShift`, `UGA_GrowRoot` |
 | HUD | `A` + `Tae` | `ATaeHud` |
+| Slate widget | `S` + `Tae` | `STaeConnectionNetwork` |
 | Structs | `F` | `FInputActionInstance` |
 | API macro | `THROUGHARCANEEYES_API` | `class THROUGHARCANEEYES_API ATaeCharacter` |
 | Class prefix alias | `ThisClass` | used in `BindAction` callbacks |

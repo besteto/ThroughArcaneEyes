@@ -47,4 +47,12 @@ public:
 	// NS_GrowthFront — the growing tip
 	UPROPERTY(EditDefaultsOnly, Category = "Arcane")
 	FLinearColor GrowthFront = FLinearColor(0.6f, 1.f, 0.5f, 1.f);
+
+	// Chromatic fringe of the M3 network overlay: passes drawn either side of every line and marker.
+	// Slate-only, so not mirrored into MPC_Arcane and not counted in TaeArcaneParams::Num
+	UPROPERTY(EditDefaultsOnly, Category = "Arcane")
+	FLinearColor FringeRed = FLinearColor(1.f, 0.15f, 0.2f, 1.f);
+
+	UPROPERTY(EditDefaultsOnly, Category = "Arcane")
+	FLinearColor FringeBlue = FLinearColor(0.2f, 0.35f, 1.f, 1.f);
 };

@@ -39,6 +39,13 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Tae")
 	TObjectPtr<UInputAction> PauseAction;
 
+	UPROPERTY(EditAnywhere, Category = "Tae")
+	TObjectPtr<UInputAction> InteractAction;
+
+	// Sapling search radius around the pawn. Anchors use their own ChannelRange instead.
+	UPROPERTY(EditDefaultsOnly, Category = "Tae", meta = (ClampMin = "0.0"))
+	float InteractRange = 200.f;
+
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
 	virtual void SetPawn(APawn* InPawn) override;
@@ -55,8 +62,12 @@ protected:
 	void DoGrowRoot(const FInputActionInstance& Action);
 	void DoStopGrowRoot(const FInputActionInstance& Action);
 	void DoPause(const FInputActionInstance& Action);
+	void DoInteract(const FInputActionInstance& Action);
 
 private:
+	// Nearest revealed sapling within InteractRange of the pawn, or nullptr
+	class ATaeSapling* FindSaplingInRange() const;
+
 	UPROPERTY(Transient)
 	TObjectPtr<class ATaeCharacter> OwnerCharacter;
 };

@@ -41,6 +41,12 @@ void UTaeHudViewModel::SetExhausted(const bool bNewExhausted)
 		bNewExhausted ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 }
 
+void UTaeHudViewModel::SetSaplings(const int32 NewSaplings)
+{
+	UE_MVVM_SET_PROPERTY_VALUE(Saplings, NewSaplings);
+	UE_MVVM_SET_PROPERTY_VALUE(SaplingText, FText::AsNumber(NewSaplings));
+}
+
 void UTaeHudViewModel::BeginManaFlow(const ETaeManaFlow Flow)
 {
 	if (Flow == ETaeManaFlow::Draining) { ++DrainCount; }

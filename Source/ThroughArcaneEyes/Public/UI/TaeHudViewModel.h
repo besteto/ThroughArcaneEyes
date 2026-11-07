@@ -26,6 +26,7 @@ public:
 	void SetArcaneActive(bool bNewArcaneActive);
 	void SetMaxMana(float NewMaxMana);
 	void SetExhausted(bool bNewExhausted);
+	void SetSaplings(int32 NewSaplings);
 
 	// Called by the mana cue notifies. Counted rather than toggled, because two drains can be active at
 	// once (vision plus growth) and the notifies themselves are stateless.
@@ -54,9 +55,15 @@ public:
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Tae")
 	ETaeManaFlow ManaFlow = ETaeManaFlow::Idle;
 
+	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Tae")
+	int32 Saplings = 0;
+
 	// Presentation values — bind these directly in View Bindings, no converter needed
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Tae|UI")
 	FText ManaText = FText::FromString(TEXT("0"));
+
+	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Tae|UI")
+	FText SaplingText = FText::FromString(TEXT("0"));
 
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Tae|UI")
 	ESlateVisibility ArcaneVisibility = ESlateVisibility::Collapsed;
