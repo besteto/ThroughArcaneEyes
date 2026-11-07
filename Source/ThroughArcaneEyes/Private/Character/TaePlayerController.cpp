@@ -3,6 +3,7 @@
 #include "Character/TaePlayerController.h"
 #include "ThroughArcaneEyes.h"
 #include "Character/TaeCharacter.h"
+#include "Character/TaeInteraction.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "AbilitySystemComponent.h"
@@ -11,6 +12,11 @@
 #include "Core/TaeGameInstance.h"
 #include "Core/TaeHud.h"
 #include "UI/TaeHudViewModel.h"
+#include "World/TaeConnectionTypes.h"
+#include "World/TaeRevealSubsystem.h"
+#include "World/TaeRootAnchor.h"
+#include "World/TaeRootPath.h"
+#include "World/TaeSapling.h"
 
 #if WITH_EDITOR
 #include "Misc/DataValidation.h"
@@ -49,6 +55,7 @@ void ATaePlayerController::SetupInputComponent()
 		EiComp->BindAction(GrowRootAction,      ETriggerEvent::Started,   this, &ThisClass::DoGrowRoot);
 		EiComp->BindAction(GrowRootAction,      ETriggerEvent::Completed, this, &ThisClass::DoStopGrowRoot);
 		EiComp->BindAction(PauseAction,         ETriggerEvent::Started, this, &ThisClass::DoPause);
+		EiComp->BindAction(InteractAction,      ETriggerEvent::Started,   this, &ThisClass::DoInteract);
 	}
 	else
 	{
@@ -183,6 +190,64 @@ void ATaePlayerController::DoStopGrowRoot(const FInputActionInstance& Action)
 	ASC->CancelAbilityHandle(OwnerCharacter->GetGrowRootHandle());
 }
 
+void ATaePlayerController::DoInteract(const FInputActionInstance& Action)
+{
+	if (!OwnerCharacter) return;
+
+	ATaeSapling* Sapling = FindSaplingInRange();
+
+	ATaeRootAnchor* Anchor = ATaeRootAnchor::FindNearestInRange(OwnerCharacter);
+	ATaeRootPath* Path = Anchor ? Anchor->GetPath() : nullptr;
+	const bool bPlantable = Path && FTaePlantingRules::CanPlant(
+		Path->GetConnectionState(), Path->IsPlanted(), OwnerCharacter->GetSaplings());
+
+	switch (FTaeInteraction::Choose(Sapling != nullptr, bPlantable))
+	{
+	case ETaeInteraction::Collect:
+		Sapling->Collect(OwnerCharacter);
+		break;
+	case ETaeInteraction::Plant:
+		if (OwnerCharacter->TrySpendSapling())
+		{
+			Path->Plant();
+		}
+		break;
+	case ETaeInteraction::None:
+		break;
+	}
+}
+
+ATaeSapling* ATaePlayerController::FindSaplingInRange() const
+{
+	const UWorld* World = GetWorld();
+	const UTaeRevealSubsystem* Reveal = World ? World->GetSubsystem<UTaeRevealSubsystem>() : nullptr;
+	if (!OwnerCharacter || !Reveal) return nullptr;
+
+	TArray<TPair<AActor*, ETaeRevealKind>> Targets;
+	Reveal->GetTargets(Targets);
+
+	const FVector PawnLocation = OwnerCharacter->GetActorLocation();
+	ATaeSapling* Nearest = nullptr;
+	float NearestDistSq = FMath::Square(InteractRange);
+
+	for (const TPair<AActor*, ETaeRevealKind>& Target : Targets)
+	{
+		if (Target.Value != ETaeRevealKind::Sapling) continue;
+
+		ATaeSapling* Sapling = Cast<ATaeSapling>(Target.Key);
+		if (!Sapling) continue;
+
+		const float DistSq = FVector::DistSquared(PawnLocation, Sapling->GetActorLocation());
+		if (DistSq <= NearestDistSq)
+		{
+			NearestDistSq = DistSq;
+			Nearest = Sapling;
+		}
+	}
+
+	return Nearest;
+}
+
 #if WITH_EDITOR
 EDataValidationResult ATaePlayerController::IsDataValid(FDataValidationContext& Context) const
 {
@@ -221,6 +286,11 @@ EDataValidationResult ATaePlayerController::IsDataValid(FDataValidationContext& 
 	if (!PauseAction)
 	{
 		Context.AddError(NSLOCTEXT("TaeValidation", "NoPauseAction", "TaePlayerController: PauseAction is not assigned."));
+		Result = EDataValidationResult::Invalid;
+	}
+	if (!InteractAction)
+	{
+		Context.AddError(NSLOCTEXT("TaeValidation", "NoInteractAction", "TaePlayerController: InteractAction is not assigned."));
 		Result = EDataValidationResult::Invalid;
 	}
 

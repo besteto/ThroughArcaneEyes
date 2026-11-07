@@ -25,6 +25,38 @@ ATaeRootAnchor::ATaeRootAnchor()
 	StateComponent = CreateDefaultSubobject<UTaeStateComponent>(TEXT("StateComponent"));
 }
 
+ATaeRootAnchor* ATaeRootAnchor::FindNearestInRange(const AActor* Actor)
+{
+	if (!Actor)
+	{
+		return nullptr;
+	}
+
+	TArray<AActor*> Overlapping;
+	Actor->GetOverlappingActors(Overlapping, StaticClass());
+
+	ATaeRootAnchor* Nearest = nullptr;
+	float NearestDistSq = TNumericLimits<float>::Max();
+
+	for (AActor* Other : Overlapping)
+	{
+		ATaeRootAnchor* Anchor = Cast<ATaeRootAnchor>(Other);
+		if (!Anchor || !Anchor->GetPath())
+		{
+			continue;
+		}
+
+		const float DistSq = FVector::DistSquared(Actor->GetActorLocation(), Anchor->GetActorLocation());
+		if (DistSq < NearestDistSq)
+		{
+			NearestDistSq = DistSq;
+			Nearest = Anchor;
+		}
+	}
+
+	return Nearest;
+}
+
 void ATaeRootAnchor::BeginPlay()
 {
 	Super::BeginPlay();

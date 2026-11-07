@@ -21,6 +21,9 @@ class THROUGHARCANEEYES_API ATaeRootAnchor : public AActor
 public:
 	ATaeRootAnchor();
 
+	// Nearest anchor with a path whose ChannelRange the actor overlaps, or nullptr
+	static ATaeRootAnchor* FindNearestInRange(const AActor* Actor);
+
 	ATaeRootPath* GetPath() const { return Path; }
 	float GetGrowthDirection() const { return bGrowsForward ? 1.f : -1.f; }
 

@@ -42,35 +42,7 @@ bool UGA_GrowRoot::CanActivateAbility(
 
 ATaeRootAnchor* UGA_GrowRoot::FindAnchorInRange(const FGameplayAbilityActorInfo* ActorInfo) const
 {
-	const AActor* Avatar = ActorInfo ? ActorInfo->AvatarActor.Get() : nullptr;
-	if (!Avatar)
-	{
-		return nullptr;
-	}
-
-	TArray<AActor*> Overlapping;
-	Avatar->GetOverlappingActors(Overlapping, ATaeRootAnchor::StaticClass());
-
-	ATaeRootAnchor* Nearest = nullptr;
-	float NearestDistSq = TNumericLimits<float>::Max();
-
-	for (AActor* Actor : Overlapping)
-	{
-		ATaeRootAnchor* Anchor = Cast<ATaeRootAnchor>(Actor);
-		if (!Anchor || !Anchor->GetPath())
-		{
-			continue;
-		}
-
-		const float DistSq = FVector::DistSquared(Avatar->GetActorLocation(), Anchor->GetActorLocation());
-		if (DistSq < NearestDistSq)
-		{
-			NearestDistSq = DistSq;
-			Nearest = Anchor;
-		}
-	}
-
-	return Nearest;
+	return ATaeRootAnchor::FindNearestInRange(ActorInfo ? ActorInfo->AvatarActor.Get() : nullptr);
 }
 
 void UGA_GrowRoot::ActivateAbility(
