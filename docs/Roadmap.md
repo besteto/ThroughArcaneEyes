@@ -21,7 +21,7 @@
 |-----------|-------|--------|
 | M1 | Connection Loop Playable — `ATaeRootPath` growth, `UGA_GrowRoot`, `ArcaneBlendAlpha` | ✅ Done |
 | M2 | Mana Has Teeth — mana attribute, periodic GEs, exhaustion, grove regen | ✅ Done |
-| M3 | Arcane As A Sense — Slate connection overlay + sapling reveal | ⬜ Not started |
+| M3 | Arcane As A Sense — Slate connection overlay + sapling reveal | 🔨 In progress (code done, editor steps pending) |
 | M4 | The World Heals — PCG restoration on connection complete | ⬜ Not started |
 | M5 | Progression & Polish — win state, save, audio, Control Rig | ⬜ Not started |
 
