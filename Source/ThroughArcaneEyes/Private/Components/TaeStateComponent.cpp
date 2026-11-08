@@ -5,6 +5,7 @@
 #include "AbilitySystemInterface.h"
 #include "AbilitySystemComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "TimerManager.h"
 #include "ThroughArcaneEyes.h"
 
 UTaeStateComponent::UTaeStateComponent()
@@ -41,10 +42,26 @@ void UTaeStateComponent::BeginPlay()
 	{
 		ASC->RegisterGameplayTagEvent(TAG_Arcane_Vision, EGameplayTagEventType::AnyCountChange)
 			.AddUObject(this, &UTaeStateComponent::OnArcaneTagChanged);
+
+		// Change events alone miss an actor that begins play already inside Arcane Vision
+		WatchedASC = ASC;
+		if (ASC->HasMatchingGameplayTag(TAG_Arcane_Vision))
+		{
+			GetWorld()->GetTimerManager().SetTimerForNextTick(this, &UTaeStateComponent::BroadcastStartState);
+		}
 	}
 	else
 	{
 		UE_LOG(LogTae, Warning, TEXT("[StateComponent] No ASC found for %s — Arcane events will not fire"), *GetOwner()->GetName());
+	}
+}
+
+void UTaeStateComponent::BroadcastStartState()
+{
+	// Re-read: the tag may have dropped during the wait, and that change already broadcast
+	if (WatchedASC.IsValid() && WatchedASC->HasMatchingGameplayTag(TAG_Arcane_Vision))
+	{
+		OnArcaneStateChanged.Broadcast(true);
 	}
 }
 

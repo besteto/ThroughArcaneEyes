@@ -73,7 +73,7 @@ FVector2D STaeConnectionNetwork::ComputeDesiredSize(float) const
 	return FVector2D::ZeroVector;
 }
 
-int32 STaeConnectionNetwork::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect&,
+int32 STaeConnectionNetwork::OnPaint(const FPaintArgs&, const FGeometry& AllottedGeometry, const FSlateRect&,
 	FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle&, bool) const
 {
 	const APlayerController* PC = PlayerController.Get();
@@ -119,7 +119,8 @@ int32 STaeConnectionNetwork::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 	View.LocalSize = LocalSize;
 	View.PixelToLocal = LocalSize / FVector2D(ViewportX, ViewportY);
 
-	const double SteppedTime = FMath::Floor(Args.GetCurrentTime() * TaeConstellation::PulseSteps) / TaeConstellation::PulseSteps;
+	// Game time, not Slate time, so the pulse freezes with the pause menu like the rest of the world
+	const double SteppedTime = FMath::Floor(World->GetTimeSeconds() * TaeConstellation::PulseSteps) / TaeConstellation::PulseSteps;
 	const float Pulse = 0.5f + 0.5f * static_cast<float>(FMath::Sin(UE_TWO_PI * TaeConstellation::PulseHz * SteppedTime));
 
 	const FPaintContext Ctx{ AllottedGeometry, OutDrawElements, LayerId, BlendAlpha, Palette->FringeRed, Palette->FringeBlue };

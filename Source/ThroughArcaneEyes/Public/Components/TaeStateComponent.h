@@ -30,4 +30,9 @@ private:
 	static UAbilitySystemComponent* FindRelevantASC(AActor* Owner);
 
 	void OnArcaneTagChanged(const FGameplayTag Tag, int32 NewCount);
+
+	// Next tick, so owners have bound OnArcaneStateChanged in their own BeginPlay by then
+	void BroadcastStartState();
+
+	TWeakObjectPtr<UAbilitySystemComponent> WatchedASC;
 };
