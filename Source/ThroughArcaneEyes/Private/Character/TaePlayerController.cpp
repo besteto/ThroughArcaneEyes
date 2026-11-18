@@ -210,7 +210,7 @@ void ATaePlayerController::DoInteract(const FInputActionInstance& Action)
 	case ETaeInteraction::Plant:
 		if (OwnerCharacter->TrySpendSapling())
 		{
-			Path->Plant();
+			Path->Plant(Anchor->GetActorLocation());
 		}
 		break;
 	case ETaeInteraction::None:

@@ -25,7 +25,6 @@ public:
 	static ATaeRootAnchor* FindNearestInRange(const AActor* Actor);
 
 	ATaeRootPath* GetPath() const { return Path; }
-	float GetGrowthDirection() const { return bGrowsForward ? 1.f : -1.f; }
 
 #if WITH_EDITOR
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
@@ -54,11 +53,6 @@ private:
 	// The connection this anchor grows — assign in the level
 	UPROPERTY(EditInstanceOnly, Category = "RootAnchor")
 	TObjectPtr<ATaeRootPath> Path;
-
-	// Reserved for choosing which end of the spline materialises first in a later milestone.
-	// Not consumed yet — growth currently advances the shared alpha the same way from either end.
-	UPROPERTY(EditInstanceOnly, Category = "RootAnchor")
-	bool bGrowsForward = true;
 
 	bool bArcaneActive = false;
 };

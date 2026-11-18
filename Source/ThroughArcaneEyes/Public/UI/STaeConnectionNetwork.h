@@ -8,6 +8,7 @@
 class APlayerController;
 class ATaeRootPath;
 class UTaeArcanePalette;
+class UTaeOverlaySettings;
 class UTaeRevealSubsystem;
 
 // Arcane Vision's "constellation": the root network drawn over the world as lines, with rings on
@@ -53,8 +54,10 @@ private:
 	{
 		const FGeometry& Geometry;
 		FSlateWindowElementList& Elements;
+		const UTaeOverlaySettings& Settings;
 		int32 LayerId = 0;
-		float BlendAlpha = 0.f;
+		float BlendAlpha = 0.f;     // drives the fringe spread
+		float Alpha = 0.f;          // final opacity multiplier: blend alpha times Settings.Opacity
 		FLinearColor FringeRed = FLinearColor::Red;    // from the palette
 		FLinearColor FringeBlue = FLinearColor::Blue;
 	};

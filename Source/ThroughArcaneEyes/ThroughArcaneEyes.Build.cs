@@ -23,9 +23,9 @@ public class ThroughArcaneEyes : ModuleRules
 		// GAS
 		PublicDependencyModuleNames.AddRange(new string[] { "GameplayAbilities", "GameplayTags", "GameplayTasks" });
 		
-		// Cameras
-		PublicDependencyModuleNames.AddRange(new string[] { "GameplayCameras" });
-		
+		// Project Settings pages (UDeveloperSettings)
+		PublicDependencyModuleNames.AddRange(new string[] { "DeveloperSettings" });
+
 		// Slate brushes for code-built widgets
 		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
 		

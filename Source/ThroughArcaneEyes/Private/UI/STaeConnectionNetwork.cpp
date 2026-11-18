@@ -2,6 +2,8 @@
 
 #include "UI/STaeConnectionNetwork.h"
 #include "UI/TaeOverlayMath.h"
+#include "UI/TaeOverlaySettings.h"
+#include "Algo/Reverse.h"
 #include "Core/TaeArcanePalette.h"
 #include "Core/TaeArcaneSubsystem.h"
 #include "Core/TaeGameInstance.h"
@@ -15,35 +17,11 @@
 #include "GameFramework/PlayerController.h"
 #include "Rendering/DrawElements.h"
 
+// Tunable sizes and opacities live in UTaeOverlaySettings; only structural constants stay here
 namespace TaeConstellation
 {
-	// Paths
 	constexpr int32 SamplesPerSegment = 4;
-	constexpr float PathThickness = 3.f;
-	constexpr float RestoredThickness = 1.f;
-	constexpr float RestoredOpacity = 0.25f;
-	constexpr float UngrownOpacity = 0.35f;
-
-	// Anchors: ring radius and opacity swing with the pulse
-	constexpr float RingRadius = 10.f;
-	constexpr float RingPulseGrow = 4.f;
-	constexpr float RingThickness = 2.f;
-	constexpr float RingOpacityMin = 0.55f;
-	constexpr float NeedsSaplingOpacity = 0.3f; // unplanted anchor and no sapling in hand
-	constexpr int32 RingSegments = 20;
-
-	// Saplings
-	constexpr float NodeRadius = 5.f;
-
-	// Off-screen arrows
-	constexpr float EdgeMargin = 32.f;
-	constexpr float ArrowLength = 12.f;
-	constexpr float ArrowHalfWidth = 9.f;
-	constexpr float ArrowThickness = 2.5f;
-
-	// Chromatic split: red and blue passes offset this far (times blend alpha) either side of the base
-	constexpr float FringeOffset = 2.f;
-	constexpr float FringeOpacity = 0.45f;
+	constexpr int32 RingSegments = 24;
 
 	// Pulse quantised like M_SpectralEdge: Floor(Time * Steps) / Steps
 	constexpr double PulseSteps = 4.0;
@@ -54,7 +32,7 @@ namespace TaeConstellation
 		return FLinearColor(Color.R, Color.G, Color.B, Color.A * Opacity);
 	}
 
-	FLinearColor Fringe(const FLinearColor& Tint, const FLinearColor& Source)
+	FLinearColor Fringe(const FLinearColor& Tint, const FLinearColor& Source, const float FringeOpacity)
 	{
 		return FLinearColor(Tint.R, Tint.G, Tint.B, Source.A * FringeOpacity);
 	}
@@ -123,7 +101,9 @@ int32 STaeConnectionNetwork::OnPaint(const FPaintArgs&, const FGeometry& Allotte
 	const double SteppedTime = FMath::Floor(World->GetTimeSeconds() * TaeConstellation::PulseSteps) / TaeConstellation::PulseSteps;
 	const float Pulse = 0.5f + 0.5f * static_cast<float>(FMath::Sin(UE_TWO_PI * TaeConstellation::PulseHz * SteppedTime));
 
-	const FPaintContext Ctx{ AllottedGeometry, OutDrawElements, LayerId, BlendAlpha, Palette->FringeRed, Palette->FringeBlue };
+	const UTaeOverlaySettings& Settings = *GetDefault<UTaeOverlaySettings>();
+	const FPaintContext Ctx{ AllottedGeometry, OutDrawElements, Settings, LayerId, BlendAlpha, BlendAlpha * Settings.Opacity,
+		Palette->FringeRed, Palette->FringeBlue };
 	PaintPaths(Ctx, View, *Palette, *Reveal);
 	PaintTargets(Ctx, View, *Palette, *Reveal, Pulse);
 	return LayerId;
@@ -166,13 +146,18 @@ void STaeConnectionNetwork::PaintPaths(const FPaintContext& Ctx, const FFrameVie
 			continue;
 		}
 
+		const UTaeOverlaySettings& S = Ctx.Settings;
 		const bool bRestored = Path->GetConnectionState() == ETaeConnectionState::Restored;
-		const float Opacity = bRestored ? TaeConstellation::RestoredOpacity : 1.f;
-		const float Thickness = bRestored ? TaeConstellation::RestoredThickness : TaeConstellation::PathThickness;
+		const float Opacity = bRestored ? S.RestoredOpacity : 1.f;
+		const float Thickness = bRestored ? S.RestoredThickness : S.PathThickness;
 		FTaeOverlayMath::BuildPathColors(WorldPoints.Num(), Path->GetGrowthAlpha(),
 			TaeConstellation::WithOpacity(Palette.GrowthFront, Opacity),
-			TaeConstellation::WithOpacity(Palette.SpectralEdge, Opacity * TaeConstellation::UngrownOpacity),
+			TaeConstellation::WithOpacity(Palette.SpectralEdge, Opacity * S.UngrownOpacity),
 			Colors);
+		if (Path->GrowsFromEnd())
+		{
+			Algo::Reverse(Colors);
+		}
 
 		// A point behind the camera has no screen position, so it ends the current run
 		RunPoints.Reset();
@@ -202,6 +187,7 @@ void STaeConnectionNetwork::PaintTargets(const FPaintContext& Ctx, const FFrameV
 {
 	const ATaeCharacter* Pawn = Cast<ATaeCharacter>(View.Controller->GetPawn());
 	const bool bHasSapling = Pawn && Pawn->GetSaplings() > 0;
+	const UTaeOverlaySettings& S = Ctx.Settings;
 
 	TArray<TPair<AActor*, ETaeRevealKind>> Targets;
 	Reveal.GetTargets(Targets);
@@ -218,7 +204,7 @@ void STaeConnectionNetwork::PaintTargets(const FPaintContext& Ctx, const FFrameV
 				continue;
 			}
 			const bool bNeedsSapling = !Path->IsPlanted() && !bHasSapling;
-			Color = bNeedsSapling ? TaeConstellation::WithOpacity(Palette.SpectralEdge, TaeConstellation::NeedsSaplingOpacity) : Palette.SpectralEdge;
+			Color = bNeedsSapling ? TaeConstellation::WithOpacity(Palette.SpectralEdge, S.NeedsSaplingOpacity) : Palette.SpectralEdge;
 		}
 		else
 		{
@@ -226,7 +212,7 @@ void STaeConnectionNetwork::PaintTargets(const FPaintContext& Ctx, const FFrameV
 		}
 
 		const FProjectedPoint P = Project(View, Target.Key->GetActorLocation());
-		const FTaeEdgeMarker Marker = FTaeOverlayMath::PlaceMarker(FVector2D(P.Local), P.ViewDir, View.LocalSize, TaeConstellation::EdgeMargin);
+		const FTaeEdgeMarker Marker = FTaeOverlayMath::PlaceMarker(FVector2D(P.Local), P.ViewDir, View.LocalSize, S.EdgeMargin);
 		const FVector2f Position(Marker.Position);
 
 		if (Marker.bOffScreen)
@@ -235,9 +221,9 @@ void STaeConnectionNetwork::PaintTargets(const FPaintContext& Ctx, const FFrameV
 		}
 		else if (Target.Value == ETaeRevealKind::Anchor)
 		{
-			const float Radius = TaeConstellation::RingRadius + TaeConstellation::RingPulseGrow * Pulse;
-			const float Opacity = FMath::Lerp(TaeConstellation::RingOpacityMin, 1.f, Pulse);
-			DrawRing(Ctx, Position, Radius, TaeConstellation::WithOpacity(Color, Opacity), TaeConstellation::RingThickness);
+			const float Radius = S.RingRadius + S.RingPulseGrow * Pulse;
+			const float Opacity = FMath::Lerp(S.RingOpacityMin, 1.f, Pulse);
+			DrawRing(Ctx, Position, Radius, TaeConstellation::WithOpacity(Color, Opacity), S.RingThickness);
 		}
 		else
 		{
@@ -248,26 +234,28 @@ void STaeConnectionNetwork::PaintTargets(const FPaintContext& Ctx, const FFrameV
 
 void STaeConnectionNetwork::DrawLines(const FPaintContext& Ctx, const TArray<FVector2f>& Points, const TArray<FLinearColor>& Colors, const float Thickness)
 {
-	const float Offset = TaeConstellation::FringeOffset * Ctx.BlendAlpha;
+	const float Offset = Ctx.Settings.FringeOffset * Ctx.BlendAlpha;
+	const float FringeOpacity = Ctx.Settings.FringeOpacity;
+	const FLinearColor Alpha(1.f, 1.f, 1.f, Ctx.Alpha);
 
 	TArray<FLinearColor> Pass;
 	Pass.SetNumUninitialized(Colors.Num());
 
 	for (int32 i = 0; i < Colors.Num(); ++i)
 	{
-		Pass[i] = TaeConstellation::Fringe(Ctx.FringeRed, Colors[i]) * FLinearColor(1.f, 1.f, 1.f, Ctx.BlendAlpha);
+		Pass[i] = TaeConstellation::Fringe(Ctx.FringeRed, Colors[i], FringeOpacity) * Alpha;
 	}
 	FSlateDrawElement::MakeLines(Ctx.Elements, Ctx.LayerId, Ctx.Geometry.ToOffsetPaintGeometry(FVector2f(-Offset, 0.f)), Points, Pass, ESlateDrawEffect::None, FLinearColor::White, true, Thickness);
 
 	for (int32 i = 0; i < Colors.Num(); ++i)
 	{
-		Pass[i] = TaeConstellation::Fringe(Ctx.FringeBlue, Colors[i]) * FLinearColor(1.f, 1.f, 1.f, Ctx.BlendAlpha);
+		Pass[i] = TaeConstellation::Fringe(Ctx.FringeBlue, Colors[i], FringeOpacity) * Alpha;
 	}
 	FSlateDrawElement::MakeLines(Ctx.Elements, Ctx.LayerId, Ctx.Geometry.ToOffsetPaintGeometry(FVector2f(Offset, 0.f)), Points, Pass, ESlateDrawEffect::None, FLinearColor::White, true, Thickness);
 
 	for (int32 i = 0; i < Colors.Num(); ++i)
 	{
-		Pass[i] = Colors[i] * FLinearColor(1.f, 1.f, 1.f, Ctx.BlendAlpha);
+		Pass[i] = Colors[i] * Alpha;
 	}
 	FSlateDrawElement::MakeLines(Ctx.Elements, Ctx.LayerId, Ctx.Geometry.ToPaintGeometry(), Points, Pass, ESlateDrawEffect::None, FLinearColor::White, true, Thickness);
 }
@@ -293,14 +281,15 @@ void STaeConnectionNetwork::DrawRing(const FPaintContext& Ctx, const FVector2f& 
 
 void STaeConnectionNetwork::DrawNode(const FPaintContext& Ctx, const FVector2f& Center, const FLinearColor& Color)
 {
-	// White brush tinted per draw, so one static brush serves every colour
-	constexpr float Radius = TaeConstellation::NodeRadius;
-	static const FSlateRoundedBoxBrush NodeBrush(FLinearColor::White, Radius);
+	// White brush tinted per draw. Built per call because the radius is tunable live.
+	const float Radius = Ctx.Settings.NodeRadius;
+	const FSlateRoundedBoxBrush NodeBrush(FLinearColor::White, Radius);
 
-	const float Offset = TaeConstellation::FringeOffset * Ctx.BlendAlpha;
+	const float Offset = Ctx.Settings.FringeOffset * Ctx.BlendAlpha;
+	const float FringeOpacity = Ctx.Settings.FringeOpacity;
 	const FVector2f Size(Radius * 2.f, Radius * 2.f);
 	const FVector2f TopLeft = Center - FVector2f(Radius, Radius);
-	const FLinearColor Alpha(1.f, 1.f, 1.f, Ctx.BlendAlpha);
+	const FLinearColor Alpha(1.f, 1.f, 1.f, Ctx.Alpha);
 
 	auto Box = [&](const float DX, const FLinearColor& Tint)
 	{
@@ -308,8 +297,8 @@ void STaeConnectionNetwork::DrawNode(const FPaintContext& Ctx, const FVector2f& 
 			Ctx.Geometry.ToPaintGeometry(Size, FSlateLayoutTransform(TopLeft + FVector2f(DX, 0.f))),
 			&NodeBrush, ESlateDrawEffect::None, Tint * Alpha);
 	};
-	Box(-Offset, TaeConstellation::Fringe(Ctx.FringeRed, Color));
-	Box(Offset, TaeConstellation::Fringe(Ctx.FringeBlue, Color));
+	Box(-Offset, TaeConstellation::Fringe(Ctx.FringeRed, Color, FringeOpacity));
+	Box(Offset, TaeConstellation::Fringe(Ctx.FringeBlue, Color, FringeOpacity));
 	Box(0.f, Color);
 }
 
@@ -318,12 +307,12 @@ void STaeConnectionNetwork::DrawArrow(const FPaintContext& Ctx, const FVector2f&
 	// Chevron whose point sits on the edge marker and faces the target
 	const FVector2f Dir(FMath::Cos(Angle), FMath::Sin(Angle));
 	const FVector2f Perp(-Dir.Y, Dir.X);
-	const FVector2f Back = Tip - Dir * TaeConstellation::ArrowLength;
+	const FVector2f Back = Tip - Dir * Ctx.Settings.ArrowLength;
 
 	const TArray<FVector2f> Points = {
-		Back + Perp * TaeConstellation::ArrowHalfWidth,
+		Back + Perp * Ctx.Settings.ArrowHalfWidth,
 		Tip,
-		Back - Perp * TaeConstellation::ArrowHalfWidth,
+		Back - Perp * Ctx.Settings.ArrowHalfWidth,
 	};
-	DrawLines(Ctx, Points, Color, TaeConstellation::ArrowThickness);
+	DrawLines(Ctx, Points, Color, Ctx.Settings.ArrowThickness);
 }

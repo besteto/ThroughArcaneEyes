@@ -26,7 +26,7 @@ private:
 		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
 		bool bFromSweep, const FHitResult& SweepResult);
 
-	// Trigger radius — adjust in BP_Portal to fit the island landing spot
+	// Trigger radius — adjust on the placed instance to fit the island landing spot
 	UPROPERTY(VisibleAnywhere, Category = "Portal")
 	TObjectPtr<USphereComponent> TriggerSphere;
 

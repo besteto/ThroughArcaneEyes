@@ -8,11 +8,15 @@
 #include "Abilities/GameplayAbility.h"
 #include "ThroughArcaneEyes.h"
 #include "Core/TaeGameInstance.h"
+#include "Core/TaeArcaneSubsystem.h"
 #include "UI/TaeHudViewModel.h"
 #include "Engine/World.h"
 
 ATaeCharacter::ATaeCharacter()
 {
+	// Ticks only to follow the Arcane blend with the camera
+	PrimaryActorTick.bCanEverTick = true;
+
 	// Close over-the-shoulder spring arm — short length, right-shoulder offset
 	SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
 	SpringArm->SetupAttachment(GetRootComponent());
@@ -37,6 +41,9 @@ void ATaeCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
+	NormalArmLength = SpringArm->TargetArmLength;
+	NormalSocketOffset = SpringArm->SocketOffset;
+
 	if (ManaAttributeSet)
 	{
 		ManaAttributeSet->SetRecoveryFraction(ExhaustionRecoveryFraction);
@@ -54,8 +61,27 @@ void ATaeCharacter::BeginPlay()
 	}
 	else
 	{
-		UE_LOG(LogTae, Warning, TEXT("[Character] GrowRootAbility is NULL — assign it in BP_Hero Class Defaults"));
+		UE_LOG(LogTae, Warning, TEXT("[Character] GrowRootAbility is NULL — assign it in BP_TaeCharacter Class Defaults"));
 	}
+}
+
+void ATaeCharacter::Tick(const float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	const UWorld* World = GetWorld();
+	const UTaeArcaneSubsystem* Arcane = World ? World->GetSubsystem<UTaeArcaneSubsystem>() : nullptr;
+	const float Blend = Arcane ? Arcane->GetArcaneBlendAlpha() : 0.f;
+
+	// The subsystem already eases the alpha; smoothstep on top softens the start and end of the move
+	const float Eased = FMath::SmoothStep(0.f, 1.f, Blend);
+	SpringArm->TargetArmLength = ArmLengthFor(Eased, NormalArmLength, ArcaneArmLength);
+	SpringArm->SocketOffset = FMath::Lerp(NormalSocketOffset, ArcaneSocketOffset, Eased);
+}
+
+float ATaeCharacter::ArmLengthFor(const float BlendAlpha, const float NormalLength, const float ArcaneLength)
+{
+	return FMath::Lerp(NormalLength, ArcaneLength, FMath::Clamp(BlendAlpha, 0.f, 1.f));
 }
 
 void ATaeCharacter::AddSapling()

@@ -4,6 +4,9 @@
 #include "Components/SphereComponent.h"
 #include "Core/TaeHud.h"
 #include "Character/TaeCharacter.h"
+#include "Core/TaeGameMode.h"
+#include "World/TaeWorldManager.h"
+#include "EngineUtils.h"
 
 #if WITH_EDITORONLY_DATA
 #include "Components/BillboardComponent.h"
@@ -35,6 +38,15 @@ void ATaePortal::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* Oth
 	bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (!Cast<ATaeCharacter>(OtherActor)) return;
+
+	// The portal only opens once the root network is whole — same rule as ATaeGameMode's victory
+	for (TActorIterator<ATaeWorldManager> It(GetWorld()); It; ++It)
+	{
+		if (!ATaeGameMode::IsNetworkRestored(It->GetRestoredCount(), It->GetRequiredCount()))
+		{
+			return;
+		}
+	}
 
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{

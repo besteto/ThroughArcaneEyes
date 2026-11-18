@@ -16,11 +16,11 @@ Single game module: `ThroughArcaneEyes` (Runtime, `UseExplicitOrSharedPCHs`).
 - UI: `UMG, CommonUI, ModelViewViewModel`
 - VFX: `Niagara`
 - GAS: `GameplayAbilities, GameplayTags, GameplayTasks`
-- Cameras: `GameplayCameras`
+- Settings: `DeveloperSettings` (Project Settings pages, e.g. `UTaeOverlaySettings`)
 
-No custom plugins. Engine plugins enabled in the `.uproject`: `ModelingToolsEditorMode`, `CommonUI`, `ModelViewViewModel` (+ `Preview`), `GameplayAbilities`, `GameplayCameras`, `PythonScriptPlugin` (editor asset scripting in `Tools/Python/`).
+No custom plugins. Engine plugins enabled in the `.uproject`: `ModelingToolsEditorMode`, `CommonUI`, `ModelViewViewModel` (+ `Preview`), `GameplayAbilities`, `PythonScriptPlugin` (editor asset scripting in `Tools/Python/`).
 
-Maturity in 5.8: GAS, CommonUI, Enhanced Input, Niagara are production. **MVVM is Beta.** **GameplayCameras is Experimental (v0.1)** and no C++ uses it yet — the live camera is SpringArm + `UCameraComponent`; keep that as the fallback.
+Maturity in 5.8: GAS, CommonUI, Enhanced Input, Niagara are production. **MVVM is Beta.** `GameplayCameras` (Experimental v0.1) was dropped on 2026-11-18 — the camera is SpringArm + `UCameraComponent`.
 
 Targets: `ThroughArcaneEyes.Target.cs` (Game) and `ThroughArcaneEyesEditor.Target.cs` (Editor), both `BuildSettingsVersion.V7` / `IncludeOrderVersion.Unreal5_8`.
 
@@ -41,7 +41,7 @@ Name things after game vocabulary (grove, root, growth front), not engine vocabu
 
 Source mirrors header layout: `Public/<Domain>/TaeX.h` → `Private/<Domain>/TaeX.cpp`.
 
-Current domains: `Core/`, `Character/`, `UI/`, `GAS/`, `Components/`, `World/`. Tests live in `Private/Tests/` (see Build & Test). `Data/CharacterInfo.h` is a dead stub — don't build on it.
+Current domains: `Core/`, `Character/`, `UI/`, `GAS/`, `Components/`, `World/`. Tests live in `Private/Tests/` (see Build & Test).
 
 ## Memory Management & Macros
 
@@ -84,7 +84,7 @@ When adding new input: create a `UInputAction` asset, add it as an `EditAnywhere
 
 Delegates use `DECLARE_DYNAMIC_MULTICAST_DELEGATE_*` + `BlueprintAssignable`: `FOnArcaneStateChanged` (`UTaeStateComponent`), `FOnConnectionStateChanged` (`ATaeRootPath`), `FOnNetworkChanged` (`ATaeWorldManager`). Follow this pattern.
 
-**Dynamic per-instance components (`ATaeClutterScatter`, `ATaeRootPath`):** when the number of child components depends on per-placement data (a mesh pool, a spline's point count), create them in `OnConstruction` instead of the constructor — `NewObject<T>(this)` → `SetupAttachment` → `RegisterComponent()` → `AddInstanceComponent()`. Destroy and rebuild on every call so editor edits preview live. `CreateDefaultSubobject` remains the default for everything with a fixed component count.
+**Dynamic per-instance components (`ATaeRootPath`):** when the number of child components depends on per-placement data (e.g. a spline's point count), create them in `OnConstruction` instead of the constructor — `NewObject<T>(this)` → `SetupAttachment` → `RegisterComponent()` → `AddInstanceComponent()`. Destroy and rebuild on every call so editor edits preview live. `CreateDefaultSubobject` remains the default for everything with a fixed component count.
 
 **Niagara hooks:** C++ owns the `UNiagaraComponent` and pushes user parameters; the `NS_` asset is authored by hand. Parameter names are declared as constants in the owning header (`TaeGroveParams` in `TaeGroveComponent.h`, `TaeRootParams` in `TaeRootPath.h`) — keep the asset's user parameters identical. Colours come from `UTaeArcanePalette` → `MPC_Arcane` (mirrored to Niagara via `NPC_Arcane`), never hardcoded.
 
@@ -94,12 +94,16 @@ Delegates use `DECLARE_DYNAMIC_MULTICAST_DELEGATE_*` + `BlueprintAssignable`: `F
 - `SpringArm` (`USpringArmComponent`) attached to root; `TargetArmLength = 80`, `SocketOffset = (0, 50, 20)`, `bUsePawnControlRotation = true`
 - `FollowCamera` (`UCameraComponent`) attached to `SpringArm` socket; `bUsePawnControlRotation = false`
 - Defaults are set in C++; fine-tune in `BP_TaeCharacter` Details
+- Arcane Vision pull-back: `Tick` lerps arm length and socket offset toward `ArcaneArmLength` / `ArcaneSocketOffset` on `UTaeArcaneSubsystem::GetArcaneBlendAlpha()`, so it moves with the post-process and the overlay
+- Overlay look (line thickness, arrows, opacity) is in Project Settings > Game > Arcane Overlay (`UTaeOverlaySettings`) and tunes live in PIE
 
 ## GameMode / Framework Wiring
 
 `ATaeGameMode` extends `AGameMode` (not `AGameModeBase`) — required because `ATaeGameState` extends `AGameState`. Mixing these is a hard error at PIE startup.
 
 All four class slots (`GameStateClass`, `HUDClass`, `DefaultPawnClass`, `PlayerControllerClass`) are set in **`BP_TaeGameMode` Class Defaults**, not in C++.
+
+`ATaeGameMode` owns the win condition: it binds every `ATaeWorldManager::OnNetworkChanged` in `StartPlay` and shows the victory screen `VictoryDelay` seconds after all connections are restored. `ATaePortal` opens only under the same rule.
 
 `DefaultEngine.ini` `[GameMapsSettings]` points `GlobalDefaultGameMode` to `BP_TaeGameMode_C` and `GameInstanceClass` to `/Game/Core/BP_TaeGameInstance.BP_TaeGameInstance_C`. If that path is wrong UE **silently** falls back to `UGameInstance` — check the log.
 

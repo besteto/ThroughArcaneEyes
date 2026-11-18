@@ -32,11 +32,29 @@ public:
 	// False and no change when out of saplings
 	bool TrySpendSapling();
 
+	// Spring-arm length for a given Arcane blend: lerps from the normal length to the pulled-back one.
+	// Static so it can be tested without a character.
+	static float ArmLengthFor(float BlendAlpha, float NormalLength, float ArcaneLength);
+
 protected:
 	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
 
 private:
 	void PushSaplingsToHud() const;
+
+	// Arm length read from the spring arm at BeginPlay, so a BP_TaeCharacter override is respected
+	float NormalArmLength = 0.f;
+	FVector NormalSocketOffset = FVector::ZeroVector;
+
+	// Arcane Vision pulls the camera back so the constellation has room. Follows the same blend alpha as
+	// the post-process and the overlay, so all three move together. Tune in BP_TaeCharacter.
+	UPROPERTY(EditDefaultsOnly, Category = "Camera", meta = (ClampMin = "0.0"))
+	float ArcaneArmLength = 260.f;
+
+	// Socket offset at full Arcane blend — higher, so the view looks down over the islands
+	UPROPERTY(EditDefaultsOnly, Category = "Camera")
+	FVector ArcaneSocketOffset = FVector(0.f, 60.f, 90.f);
 
 	// Planting stock — spent by growing a root, found in the world
 	UPROPERTY(VisibleAnywhere, Category = "Saplings")
@@ -50,13 +68,13 @@ private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UCameraComponent> FollowCamera;
 
-	// Ability class granted on BeginPlay — assign BP_GA_SpectralShift in BP_Hero Class Defaults
+	// Ability class granted on BeginPlay — assign BP_GA_SpectralShift in BP_TaeCharacter Class Defaults
 	UPROPERTY(EditDefaultsOnly, Category = "GAS")
 	TSubclassOf<UGameplayAbility> SpectralShiftAbility;
 
 	FGameplayAbilitySpecHandle SpectralShiftHandle;
 
-	// Ability class granted on BeginPlay — assign BP_GA_GrowRoot in BP_Hero Class Defaults
+	// Ability class granted on BeginPlay — assign BP_GA_GrowRoot in BP_TaeCharacter Class Defaults
 	UPROPERTY(EditDefaultsOnly, Category = "GAS")
 	TSubclassOf<UGameplayAbility> GrowRootAbility;
 

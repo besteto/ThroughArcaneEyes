@@ -47,7 +47,16 @@ public:
 
 	// A path counts as planted once a sapling was spent on it, or once it has started growing.
 	bool IsPlanted() const { return bPlanted || ConnectionState != ETaeConnectionState::Broken; }
-	void Plant() { bPlanted = true; }
+
+	// Spends the planting on this path. Growth will start from the spline end nearer PlantedAt, and the
+	// growth-front VFX bursts there briefly as feedback.
+	void Plant(const FVector& PlantedAt);
+
+	// True when growth runs from the last spline point back toward the first
+	bool GrowsFromEnd() const { return bGrowFromEnd; }
+
+	// Which end a root planted at PlantedAt grows from. Ties go to the start. Static so it can be tested.
+	static bool ShouldGrowFromEnd(const FVector& PlantedAt, const FVector& Start, const FVector& End);
 
 	// Distance along the spline where the growing tip sits. Alpha is clamped and a degenerate spline
 	// yields zero, so the front never runs off either end. Static and spline-free so it can be tested
@@ -84,6 +93,23 @@ private:
 
 	// Moves the front component to the tip and pushes GrowthAlpha
 	void RefreshGrowthFront();
+
+	// Turns the growth-front VFX on or off; never on once restored
+	void ApplyFrontActive(bool bActive);
+
+	void EndPlantPulse();
+
+	// How long the growth-front VFX bursts at the planting spot
+	UPROPERTY(EditAnywhere, Category = "RootPath", meta = (ClampMin = "0.0"))
+	float PlantPulseDuration = 1.2f;
+
+	UPROPERTY(VisibleAnywhere, Category = "RootPath")
+	bool bGrowFromEnd = false;
+
+	// Set by UGA_GrowRoot through SetGrowing; the plant pulse falls back to it when it ends
+	bool bChannelGrowing = false;
+
+	FTimerHandle PlantPulseTimer;
 
 	UPROPERTY(VisibleAnywhere, Category = "RootPath")
 	TObjectPtr<USplineComponent> Spline;

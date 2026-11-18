@@ -9,6 +9,7 @@
 #include "World/TaeArcaneStencil.h"
 #include "World/TaeConnectionTypes.h"
 #include "World/TaeRevealSubsystem.h"
+#include "TimerManager.h"
 
 #if WITH_EDITOR
 #include "Misc/DataValidation.h"
@@ -191,7 +192,7 @@ void ATaeRootPath::RefreshSegments()
 		return;
 	}
 
-	// Segments materialise in order as the root grows
+	// Segments materialise in order from the planted end as the root grows
 	const float GrownSegments = GrowthAlpha * static_cast<float>(NumSegments);
 
 	for (int32 Index = 0; Index < NumSegments; ++Index)
@@ -202,7 +203,8 @@ void ATaeRootPath::RefreshSegments()
 			continue;
 		}
 
-		const bool bGrown = static_cast<float>(Index) < GrownSegments;
+		const int32 Order = bGrowFromEnd ? NumSegments - 1 - Index : Index;
+		const bool bGrown = static_cast<float>(Order) < GrownSegments;
 
 		// Grown segments are solid in both modes; ungrown ones are ghosts only Arcane can see
 		const bool bVisible = bGrown || bArcaneActive;
@@ -231,13 +233,57 @@ void ATaeRootPath::RefreshGrowthFront()
 		return;
 	}
 
-	const float Distance = GrowthFrontDistance(GrowthAlpha, Spline->GetSplineLength());
+	const float Length = Spline->GetSplineLength();
+	const float FromStart = GrowthFrontDistance(GrowthAlpha, Length);
+	const float Distance = bGrowFromEnd ? FMath::Max(Length, 0.f) - FromStart : FromStart;
 	GrowthFrontComponent->SetWorldLocation(
 		Spline->GetLocationAtDistanceAlongSpline(Distance, ESplineCoordinateSpace::World));
 	GrowthFrontComponent->SetVariableFloat(TaeRootParams::GrowthAlpha, GrowthAlpha);
 }
 
+bool ATaeRootPath::ShouldGrowFromEnd(const FVector& PlantedAt, const FVector& Start, const FVector& End)
+{
+	return FVector::DistSquared(PlantedAt, End) < FVector::DistSquared(PlantedAt, Start);
+}
+
+void ATaeRootPath::Plant(const FVector& PlantedAt)
+{
+	bPlanted = true;
+
+	// The direction is fixed by the first planting; a half-grown root keeps growing the way it started
+	if (GrowthAlpha <= 0.f && Spline && Spline->GetNumberOfSplinePoints() > 1)
+	{
+		bGrowFromEnd = ShouldGrowFromEnd(PlantedAt,
+			Spline->GetLocationAtSplinePoint(0, ESplineCoordinateSpace::World),
+			Spline->GetLocationAtSplinePoint(Spline->GetNumberOfSplinePoints() - 1, ESplineCoordinateSpace::World));
+		RefreshSegments();
+		RefreshGrowthFront();
+	}
+
+	// Feedback: the growth front bursts at the planting spot for a moment
+	UWorld* World = GetWorld();
+	if (World && PlantPulseDuration > 0.f)
+	{
+		ApplyFrontActive(true);
+		World->GetTimerManager().SetTimer(PlantPulseTimer, this, &ATaeRootPath::EndPlantPulse, PlantPulseDuration, false);
+	}
+}
+
+void ATaeRootPath::EndPlantPulse()
+{
+	ApplyFrontActive(bChannelGrowing);
+}
+
 void ATaeRootPath::SetGrowing(const bool bNewGrowing)
+{
+	bChannelGrowing = bNewGrowing;
+
+	const UWorld* World = GetWorld();
+	const bool bPulsing = World && World->GetTimerManager().IsTimerActive(PlantPulseTimer);
+	ApplyFrontActive(bNewGrowing || bPulsing);
+}
+
+void ATaeRootPath::ApplyFrontActive(const bool bActive)
 {
 	if (!GrowthFrontComponent)
 	{
@@ -245,7 +291,7 @@ void ATaeRootPath::SetGrowing(const bool bNewGrowing)
 	}
 
 	// A finished connection has no growing tip, whatever the ability thinks
-	const bool bActuallyGrowing = bNewGrowing && ConnectionState != ETaeConnectionState::Restored;
+	const bool bActuallyGrowing = bActive && ConnectionState != ETaeConnectionState::Restored;
 
 	GrowthFrontComponent->SetVariableBool(TaeRootParams::IsGrowing, bActuallyGrowing);
 	if (bActuallyGrowing)
