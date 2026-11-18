@@ -47,3 +47,10 @@ Desktop.ini
 # repository but not public redistribution. Download it into this path per the
 # README setup note.
 /Content/Character/Stickman/
+
+# Third-party Fab packs (Fab Standard License — no public redistribution, modified copies included).
+# Vendor packs live whole under _ThirdParty; never move pack assets into tracked folders.
+/Content/_ThirdParty/
+/Content/__ExternalActors__/_ThirdParty/
+/Content/__ExternalObjects__/_ThirdParty/
+/Content/_Qarantine/
