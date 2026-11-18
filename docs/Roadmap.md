@@ -17,13 +17,19 @@
 
 > **Day-based planning was retired on 2026-08-10.** The labels stopped describing reality — Day 6's Motion Matching was dropped outright, Day 7/8 shipped as one connection loop, and Day 9 slid behind the visual pass. Sprint 2 is now gated on a recordable demo rather than a calendar. The authority is [the restoration economy spec](superpowers/specs/2026-08-11-restoration-economy-design.md); the mechanic detail lives in [the connection loop spec](superpowers/specs/2026-08-10-connection-loop-design.md).
 
-| Milestone | Focus | Status |
-|-----------|-------|--------|
-| M1 | Connection Loop Playable — `ATaeRootPath` growth, `UGA_GrowRoot`, `ArcaneBlendAlpha` | ✅ Done |
-| M2 | Mana Has Teeth — mana attribute, periodic GEs, exhaustion, grove regen | ✅ Done |
-| M3 | Arcane As A Sense — Slate connection overlay + sapling reveal | 🔨 In progress (code done, editor steps pending) |
-| M4 | The World Heals — PCG restoration on connection complete | ⬜ Not started |
-| M5 | Progression & Polish — win state, save, audio, Control Rig | ⬜ Not started |
+> **Re-cut on 2026-11-18** after a full project review. The goal is a portfolio piece showing modern UE features, so every milestone ends in a clip, M4 is split so one risky tech can't block the others, and work that barely shows in a clip moved to M5.
+
+| Milestone | Focus | Gate (a clip) | Status |
+|-----------|-------|---------------|--------|
+| M1 | Connection Loop Playable — `ATaeRootPath` growth, `UGA_GrowRoot`, `ArcaneBlendAlpha` | done | ✅ Done |
+| M2 | Mana Has Teeth — mana attribute, periodic GEs, exhaustion, grove regen; plus the arcane presentation pass (palette, `NS_GroveBloom`, `NS_GrowthFront`) | folded into the M3 clip | ✅ Code done; tuning and clip owed |
+| M3 | Arcane As A Sense — Slate overlay, silhouette, saplings, plant gate, spring-arm pull-back in Arcane Vision, win condition | overlay fades in, collect, plant, channel, run dry, grove, finish, victory | 🔨 Code done; one editor session + a small code batch |
+| M4a | Island Shape — `ATaeIsland` in Geometry Script, seed reroll, anchors snap; delete grid cubes, clutter scatter, `CharacterInfo` | an island rerolls by seed, anchors stay put | ⬜ Not started |
+| M4b | Factory Dressing — Fab factory pack (untracked), PCG scatter, landmark prefabs, new map, lighting, MetaSound audio | full loop on the dressed map — **portfolio clip v1** | ⬜ Not started |
+| M4c | The World Heals — bloom front, heal material, flowers and creatures, healed island becomes a grove | bloom spreads from where the root lands — **portfolio clip v2** | ⬜ Not started |
+| M5 | Stretch — save, Control Rig, render-to-texture portal, chest and mana pickups | none | ⬜ Not started |
+
+`GameplayCameras` is dropped (Experimental v0.1 in 5.8); the Arcane Vision pull-back is a spring-arm lerp on `ArcaneBlendAlpha`. The character stays the Fab Stickman. A playable build goes to itch.io after M4b or M4c.
 
 **M1 gate:** reveal a broken root in Arcane Vision, channel it to half growth, release, return, finish it, then walk across it in normal mode.
 
