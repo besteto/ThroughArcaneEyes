@@ -22,10 +22,10 @@
 | Milestone | Focus | Gate (a clip) | Status |
 |-----------|-------|---------------|--------|
 | M1 | Connection Loop Playable — `ATaeRootPath` growth, `UGA_GrowRoot`, `ArcaneBlendAlpha` | done | ✅ Done |
-| M2 | Mana Has Teeth — mana attribute, periodic GEs, exhaustion, grove regen; plus the arcane presentation pass (palette, `NS_GroveBloom`, `NS_GrowthFront`) | folded into the M3 clip | ✅ Code done; tuning and clip owed |
-| M3 | Arcane As A Sense — Slate overlay, silhouette, saplings, plant gate, spring-arm pull-back in Arcane Vision, win condition | overlay fades in, collect, plant, channel, run dry, grove, finish, victory | 🔨 Code done; one editor session + a small code batch |
-| M4a | Island Shape — `ATaeIsland` in Geometry Script, seed reroll, anchors snap; delete grid cubes, clutter scatter, `CharacterInfo` | an island rerolls by seed, anchors stay put | ⬜ Not started |
-| M4b | Factory Dressing — Fab factory pack (untracked), PCG scatter, landmark prefabs, new map, lighting, MetaSound audio | full loop on the dressed map — **portfolio clip v1** | ⬜ Not started |
+| M2 | Mana Has Teeth — mana attribute, periodic GEs, exhaustion, grove regen; plus the arcane presentation pass (palette, `NS_GroveBloom`, `NS_GrowthFront`) | folded into the M3 clip | ✅ Done 2026-11-19 |
+| M3 | Arcane As A Sense — Slate overlay, silhouette, saplings, plant gate, spring-arm pull-back in Arcane Vision, win condition | overlay fades in, collect, plant, channel, run dry, grove, finish, victory | ✅ Done 2026-11-19 (greybox clip archived, not for showing) |
+| M4a | Island Shape — `ATaeIsland` in Geometry Script, seed reroll, anchors stay on ground; delete grid cubes ([design](superpowers/specs/2026-11-19-m4a-island-shape-design.md)) | an island rerolls by seed, anchors stay put | ⬜ Not started |
+| M4b | Factory Dressing — bake islands to Nanite static meshes, Fab factory pack (untracked), PCG scatter, landmark prefabs, new map, lighting, MetaSound audio | full loop on the dressed map — **portfolio clip v1** | ⬜ Not started |
 | M4c | The World Heals — bloom front, heal material, flowers and creatures, healed island becomes a grove | bloom spreads from where the root lands — **portfolio clip v2** | ⬜ Not started |
 | M5 | Stretch — save, Control Rig, render-to-texture portal, chest and mana pickups | none | ⬜ Not started |
 
