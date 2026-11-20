@@ -37,10 +37,10 @@
 
 **Examples:**
 ```
-[Character][+] add first-person camera to ATaeCharacter
-[GAS][*] fix ArcaneShift not removing tag on second press
+[Character][+] add over-the-shoulder camera to ATaeCharacter
+[GAS][*] fix SpectralShift not removing tag on second press
 [Config][-] remove unused ModelingToolsEditorMode plugin
-[Docs][*] update Day 2 checklist in Roadmap.md
+[Docs][*] update M4 checklist in Roadmap.md
 ```
 
 Git tags are reserved for sprint/release milestones only (`sprint-1-complete`, `v0.1.0`), not per-commit categorisation.
@@ -55,9 +55,9 @@ Git tags are reserved for sprint/release milestones only (`sprint-1-complete`, `
 |------|-----------|---------|
 | Classes | UE prefix + `Tae` + PascalCase | `ATaeCharacter`, `UTaeGameInstance` |
 | Methods | PascalCase | `DoMove`, `BeginPlay` |
-| Private members | PascalCase, no underscore | `OwnerCharacter`, `FirstPersonCamera` |
-| Input handlers | `Do` prefix | `DoMove`, `DoJump`, `DoToggleEyes` |
-| Local variables | camelCase | `Axis`, `EiComp` |
+| Private members | PascalCase, no underscore | `OwnerCharacter`, `FollowCamera` |
+| Input handlers | `Do` prefix | `DoMove`, `DoJump`, `DoSpectralShift` |
+| Local variables | PascalCase | `Axis`, `EiComp` |
 
 ### Properties
 
@@ -123,7 +123,7 @@ IMC modifier conventions:
 
 | File | Update when |
 |------|------------|
-| [docs/Roadmap.md](docs/Roadmap.md) | Starting or finishing a day; scope changes |
+| [docs/Roadmap.md](docs/Roadmap.md) | Starting or finishing a milestone; scope changes |
 | [docs/Architecture.md](docs/Architecture.md) | Adding a new system or changing data flow |
 | [AGENTS.md](AGENTS.md) | A new convention is established that AI agents must follow |
 | Relevant `docs/*.md` | Implementing a system that has a design doc |

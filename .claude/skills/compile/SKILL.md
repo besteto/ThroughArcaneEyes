@@ -1,16 +1,11 @@
 ---
 name: compile
 description: Build the ThroughArcaneEyesEditor target with UBT. Use after C++ changes, before running tests or a headless boot.
-allowed-tools: Bash(tasklist*), Bash(powershell.exe -NoProfile -Command *)
+allowed-tools: PowerShell(.\build.cmd*), Bash(./build.cmd*)
 ---
 
-1. Run `tasklist | grep -i UnrealEditor`. If the editor is running, stop and ask the user to close it — UBT refuses to build while Live Coding is active.
-2. Run in the background (takes ~1–5 min), writing the full log to the scratchpad:
+Run `.\build.cmd $ARGUMENTS` in the background (1–5 min). It ends with `BUILD OK`, `BUILD FAILED` plus the error lines, or `BUILD BLOCKED` when this project's editor is open — then ask the user to close it.
 
-```bash
-powershell.exe -NoProfile -Command "& 'D:\EpicGames\UE_5.8\Engine\Build\BatchFiles\Build.bat' ThroughArcaneEyesEditor Win64 Development -Project='D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject' -WaitMutex $ARGUMENTS"
-```
+Arguments: `-DisableUnity` for the non-unity check before merging a branch; `-Target Game -Config Shipping` to catch editor-only code outside `#if WITH_EDITOR`.
 
-Pass `-DisableUnity` as the argument for a non-unity check before merging a branch.
-
-3. Report `Result: Succeeded` or the first `error` lines with file:line. Don't paste the whole log.
+Report the verdict line and, on failure, the errors with file:line. Don't paste the whole log.

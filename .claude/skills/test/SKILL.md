@@ -1,15 +1,11 @@
 ---
 name: test
 description: Run the project's automation tests headless. Use after building, to verify C++ changes.
-allowed-tools: Bash(tasklist*), Bash(powershell.exe -NoProfile -Command *), Bash(grep *)
+allowed-tools: PowerShell(.\test.cmd*), Bash(./test.cmd*)
 ---
 
-Build first if C++ changed since the last build (see the `compile` skill). The argument is an optional test-name filter; default `ThroughArcaneEyes` runs all, e.g. `ThroughArcaneEyes.GAS.ManaExhaustion` runs one.
+Build first if C++ changed since the last build (see the `compile` skill).
 
-Run in the background:
+Run `.\test.cmd $ARGUMENTS` in the background. The argument is an optional test-name filter: none runs every project test, `ThroughArcaneEyes.GAS.ManaExhaustion` runs one.
 
-```bash
-powershell.exe -NoProfile -Command "& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' 'D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject' -ExecCmds='Automation RunTests <filter>; Quit' -unattended -nopause -nullrhi -nosplash -log"
-```
-
-Then read results from `Saved/Logs/ThroughArcaneEyes.log`: grep for `Test Completed` and `Error`. Report pass/fail counts and the failing test names with their error lines.
+It ends with `TESTS passed=N failed=M`, listing each `FAIL` with its error lines, or `TESTS BLIND` when no test ran — a wrong filter, a stale build or a crash, never a pass. Report the verdict line and the failing tests.

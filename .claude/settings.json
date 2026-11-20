@@ -1,4 +1,7 @@
 {
+  "env": {
+    "BASH_ENV": ".claude/hooks/bash-env.sh"
+  },
   "permissions": {
     "allow": [
       "Bash(git status*)",
@@ -6,13 +9,39 @@
       "Bash(git log*)",
       "Bash(tasklist*)"
     ],
+    "ask": [
+      "Bash(git push*)",
+      "Bash(git config*)",
+      "Bash(git reset --hard*)",
+      "PowerShell(git push*)",
+      "PowerShell(git config*)",
+      "PowerShell(git reset --hard*)"
+    ],
     "deny": [
       "Read(./Binaries/**)",
       "Read(./Intermediate/**)",
       "Read(./DerivedDataCache/**)",
       "Read(./Content/**/*.uasset)",
-      "Read(./Content/**/*.umap)"
+      "Read(./Content/**/*.umap)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git clean*)",
+      "Bash(git filter-branch*)",
+      "Bash(sed -i*)",
+      "Bash(perl -i*)",
+      "Bash(perl -pi*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git clean*)",
+      "PowerShell(git filter-branch*)"
     ]
+  },
+  "skillOverrides": {
+    "claude-api": "off",
+    "dataviz": "off",
+    "schedule": "off",
+    "keybindings-help": "off",
+    "plugin-authoring": "off"
   },
   "hooks": {
     "PreToolUse": [

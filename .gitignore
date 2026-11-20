@@ -37,6 +37,9 @@ Plugins/VisualStudioTools/
 # Local only; anything worth keeping is promoted into docs/superpowers/ or the spec.
 /docs/issues/
 
+# My own notes — never committed.
+/docs/ideas/
+
 # OS
 Thumbs.db
 Desktop.ini

@@ -5,7 +5,7 @@ Pitfalls this project already hit and confirmed against engine source. Check her
 ## Framework
 
 - If `GameInstanceClass` in `DefaultEngine.ini` points at a path that fails to load, UE **silently** falls back to base `UGameInstance` — no error, `UTaeGameInstance::Init` just never runs. Downstream symptom: `ATaePlayerController::SetPawn` bails at its null check and the HUD never updates.
-- Headless boot (see [AGENTS.md](../AGENTS.md) Build & Test) runs `GameInstance::Init` and world BeginPlay — the fastest way to catch wiring bugs like the one above.
+- Headless boot (`boot.cmd`, see [AGENTS.md](../AGENTS.md) Build & Test) runs `GameInstance::Init` and world BeginPlay — the fastest way to catch wiring bugs like the one above.
 - UBT refuses to build with "Unable to build while Live Coding is active" if the editor is open. Live Coding cannot pick up **new** source files at all.
 
 ## MVVM
@@ -31,6 +31,8 @@ Pitfalls this project already hit and confirmed against engine source. Check her
 - Adding components to a Blueprint from Python works, via `SubobjectDataSubsystem` + `make_new_scene_root`.
 - Niagara emitter graphs are not exposed to Python — `NS_` assets are authored by hand.
 
-## Plugin maturity (checked by folder)
+## Plugin maturity
 
-`UAF/*` (AnimNext lineage), `Mover`, `MoverAnimNext` and `PCGBiomeCore` live under `Engine/Plugins/Experimental/`. `PCG` core, `PoseSearch`, `GameplayCameras`, `GeometryScripting`, `Chooser` and `MotionWarping` are production.
+The folder is not enough: check `IsExperimentalVersion` / `IsBetaVersion` in the `.uplugin`. `GameplayCameras` lives in `Engine/Plugins/Cameras/`, outside `Experimental/`, yet its descriptor says `"IsExperimentalVersion": true`, version 0.1.
+
+`UAF/*` (AnimNext lineage), `Mover`, `MoverAnimNext` and `PCGBiomeCore` live under `Engine/Plugins/Experimental/`. `PCG` core, `PoseSearch`, `GeometryScripting`, `Chooser` and `MotionWarping` live outside it; their descriptors were not checked.

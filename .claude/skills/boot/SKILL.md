@@ -1,13 +1,9 @@
 ---
 name: boot
 description: Boot the game headless on WorldNull and read the log. Use to check runtime wiring (GameInstance, subsystems, BeginPlay, BP-assigned assets) instead of asking the user to PIE.
-allowed-tools: Bash(tasklist*), Bash(powershell.exe -NoProfile -Command *), Bash(grep *)
+allowed-tools: PowerShell(.\boot.cmd*), Bash(./boot.cmd*)
 ---
 
-Run in the background:
+Run `.\boot.cmd $ARGUMENTS` in the background. The argument is an optional map path; the default is `/Game/Maps/WorldNull`.
 
-```bash
-powershell.exe -NoProfile -Command "& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' 'D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject' /Game/Maps/WorldNull -game -nullrhi -unattended -nosplash -log -ExecCmds='quit'"
-```
-
-Then grep `Saved/Logs/ThroughArcaneEyes.log` for `LogTae`, `Error` and `Warning`. A healthy boot shows `[GI] Registered HUD viewmodel` and no `LogTae: Warning`. Report each warning with the likely missing BP assignment. See `docs/EngineGotchas.md` for known silent failures.
+It prints every error and every `LogTae: Warning`, then one `VERDICT` line: `CLEAN`, `PROJECT WARNINGS`, `FAILED` (also when the game instance never logged its init) or `NO EVIDENCE`. Report the verdict and, for each warning, the likely missing BP assignment. See `docs/EngineGotchas.md` for known silent failures.

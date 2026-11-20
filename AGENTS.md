@@ -10,13 +10,7 @@ Guidance for AI agents working in this UE 5.8 third-person (over-the-shoulder) r
 
 Single game module: `ThroughArcaneEyes` (Runtime, `UseExplicitOrSharedPCHs`).
 
-**Build.cs public dependencies (grouped):**
-- Engine core: `Core, CoreUObject, Engine, InputCore`
-- Input: `EnhancedInput`
-- UI: `UMG, CommonUI, ModelViewViewModel`
-- VFX: `Niagara`
-- GAS: `GameplayAbilities, GameplayTags, GameplayTasks`
-- Settings: `DeveloperSettings` (Project Settings pages, e.g. `UTaeOverlaySettings`)
+Dependencies are grouped by purpose in `ThroughArcaneEyes.Build.cs` (engine core, input, UI, VFX, GAS, settings) — add a new one to its group.
 
 No custom plugins. Engine plugins enabled in the `.uproject`: `ModelingToolsEditorMode`, `CommonUI`, `ModelViewViewModel` (+ `Preview`), `GameplayAbilities`, `PythonScriptPlugin` (editor asset scripting in `Tools/Python/`).
 
@@ -51,17 +45,7 @@ Always use `TObjectPtr<T>` for `UPROPERTY` members — never raw `T*`. Forward-d
 
 Input is handled exclusively in `ATaePlayerController` — **not** in `ATaeCharacter`.
 
-```cpp
-// TaePlayerController.h — all handlers use const FInputActionInstance& directly
-void DoMove(const FInputActionInstance& Action);          // Triggered
-void DoLook(const FInputActionInstance& Action);          // Triggered
-void DoJump(const FInputActionInstance& Action);          // Started
-void DoStopJumping(const FInputActionInstance& Action);   // Completed
-void DoSpectralShift(const FInputActionInstance& Action); // Started — toggles UGA_SpectralShift
-void DoGrowRoot(const FInputActionInstance& Action);      // channel UGA_GrowRoot
-void DoStopGrowRoot(const FInputActionInstance& Action);  // end the channel
-void DoPause(const FInputActionInstance& Action);         // fires OnPauseRequested
-```
+Handlers are declared in `Character/TaePlayerController.h` and bound in `SetupInputComponent`; each takes `const FInputActionInstance&` directly. A held action is a pair: `DoGrowRoot` on Started begins the `UGA_GrowRoot` channel and `DoStopGrowRoot` on Completed ends it, like `DoJump`/`DoStopJumping`.
 
 Actions are `EditAnywhere TObjectPtr<UInputAction>` properties on the controller; assigned in `BP_TaePlayerController` Details > Tae. Mapping contexts: `IMC_Default`, plus `IMC_Arcane` pushed by `UGA_SpectralShift`.
 
@@ -91,9 +75,8 @@ Delegates use `DECLARE_DYNAMIC_MULTICAST_DELEGATE_*` + `BlueprintAssignable`: `F
 ## Camera
 
 `ATaeCharacter` uses a close over-the-shoulder third-person camera:
-- `SpringArm` (`USpringArmComponent`) attached to root; `TargetArmLength = 80`, `SocketOffset = (0, 50, 20)`, `bUsePawnControlRotation = true`
-- `FollowCamera` (`UCameraComponent`) attached to `SpringArm` socket; `bUsePawnControlRotation = false`
-- Defaults are set in C++; fine-tune in `BP_TaeCharacter` Details
+- `SpringArm` (`USpringArmComponent`) attached to root, following the control rotation; `FollowCamera` (`UCameraComponent`) on its socket, not following it
+- Arm length and shoulder offset defaults are set in the `ATaeCharacter` constructor; fine-tune in `BP_TaeCharacter` Details
 - Arcane Vision pull-back: `Tick` lerps arm length and socket offset toward `ArcaneArmLength` / `ArcaneSocketOffset` on `UTaeArcaneSubsystem::GetArcaneBlendAlpha()`, so it moves with the post-process and the overlay
 - Overlay look (line thickness, arrows, opacity) is in Project Settings > Game > Arcane Overlay (`UTaeOverlaySettings`) and tunes live in PIE
 
@@ -130,6 +113,8 @@ All four class slots (`GameStateClass`, `HUDClass`, `DefaultPawnClass`, `PlayerC
 
 Prefer `IsDataValid` (guarded by `#if WITH_EDITOR`) over runtime `UE_LOG` null-guards for BP-assigned properties. Include `Misc/DataValidation.h` in the `.cpp`. Use `Context.AddError` (not `AddWarning`) for properties that make the class non-functional when unset. Early-out with `if (IsTemplate())` so Blueprint templates aren't validated.
 
+Validate only what a real surface can author wrong — a Blueprint default, a placed instance, an ini value. A check on a value nothing authors is noise.
+
 ## Copyright & License
 
 All source files use:
@@ -159,25 +144,26 @@ Full vocabulary in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Build & Test
 
-Close the editor first — UBT refuses to build while Live Coding is active, and Live Coding can't pick up **new** source files anyway.
+Close the editor first — UBT refuses to build while Live Coding is active, and Live Coding can't pick up **new** source files anyway. `build.cmd` stops with `BUILD BLOCKED` when this project's editor is open.
 
 ```powershell
-# Build the editor target
-& 'D:\EpicGames\UE_5.8\Engine\Build\BatchFiles\Build.bat' ThroughArcaneEyesEditor Win64 Development -Project="D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" -WaitMutex
-
-# Run all automation tests (single test: use its full name, e.g. ThroughArcaneEyes.GAS.ManaExhaustion)
-& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" -ExecCmds="Automation RunTests ThroughArcaneEyes; Quit" -unattended -nopause -nullrhi -nosplash -log
-
-# Headless game boot — runs GameInstance::Init and world BeginPlay; then read Saved/Logs/ThroughArcaneEyes.log
-& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" /Game/Maps/WorldNull -game -nullrhi -unattended -nosplash -log -ExecCmds="quit"
-
-# Editor asset scripts
-& 'D:\EpicGames\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' "D:\PetProjects\twintrix-society\through-arcane-eyes\ThroughArcaneEyes.uproject" -run=pythonscript -script="<Tools/Python/script.py>" -unattended -nopause -nosplash
+.\build.cmd                                  # editor target, Development; ends with BUILD OK / BUILD FAILED + errors
+.\build.cmd -DisableUnity                    # extra flags go to UBT as given
+.\build.cmd -Target Game -Config Shipping    # compiles the game as a package would
+.\test.cmd                                   # every project test; ends with TESTS passed=N failed=M
+.\test.cmd ThroughArcaneEyes.GAS.ManaExhaustion   # one test or a prefix
+.\boot.cmd                                   # headless boot on /Game/Maps/WorldNull, then a VERDICT line
 ```
 
-Claude Code wraps these as the `/compile`, `/test` and `/boot` skills in `.claude/skills/`. Prefer the headless boot over asking the user to PIE when checking runtime wiring. Tests use `IMPLEMENT_SIMPLE_AUTOMATION_TEST` with `EditorContext | ProductFilter`; tests needing a world share `Private/Tests/TaeTestWorld.h`. CQTest (`TEST_CLASS`) is available if fixtures get heavier.
+The scripts are in `Tools/Scripts/`. They find the engine from the `.uproject`'s `EngineAssociation` (override: `UE_ROOT`) and write one log per run under `Saved/Logs/Build|Tests|Boot/`. `Tools/Scripts/log-triage.ps1 [log]` prints the errors, the `LogTae` warnings and a verdict for any log; `NO EVIDENCE` means the log is missing, empty or cut off — never a pass. `TESTS BLIND` means no test ran, also never a pass.
 
-Unity builds can hide missing includes — before merging a branch, build once with `-DisableUnity` appended to the Build.bat line.
+Editor asset scripts run with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script="Tools/Python/<script>.py" -unattended -nopause -nosplash`.
+
+Claude Code wraps the three commands as the `/compile`, `/test` and `/boot` skills in `.claude/skills/`. Prefer the headless boot over asking the user to PIE when checking runtime wiring: it runs `GameInstance::Init` and world BeginPlay.
+
+Tests use `IMPLEMENT_SIMPLE_AUTOMATION_TEST` with `EditorContext | ProductFilter`; tests needing a world share `Private/Tests/TaeTestWorld.h`. CQTest (`TEST_CLASS`) is available if fixtures get heavier. Write a test for a failure that would otherwise ship unseen, never one that restates a value or a setting, and at the lowest level that can see the bug: pure logic without a world first, a test world only when wiring is the thing under test.
+
+Unity builds can hide missing includes — before merging a branch, build once with `.\build.cmd -DisableUnity`. The editor target never compiles the game without `WITH_EDITOR`, so after touching `#if WITH_EDITOR` code or editor-only types, build once with `-Target Game -Config Shipping`.
 
 After adding a new `.h`/`.cpp` pair, regenerate project files (*Tools → Refresh Visual Studio Project* or Rider equivalent).
 
@@ -185,7 +171,10 @@ After adding a new `.h`/`.cpp` pair, regenerate project files (*Tools → Refres
 
 - Milestone work follows spec → plan → implementation in `docs/superpowers/specs/` and `docs/superpowers/plans/`.
 - Manual editor steps go in a handoff note in `docs/issues/` (gitignored scratch between user and agent); promote anything worth keeping into `docs/superpowers/`.
-- `docs/ideas/` holds the user's own notes — don't commit them.
+- `docs/ideas/` holds the user's own notes — gitignored, don't commit them.
+- "Done" names its proof — the `BUILD OK`, `TESTS passed=` or `VERDICT` line, or the run that showed it. What was not checked is reported as not checked.
+- Docs, skills and code comments hold what is true now. History, what was tried and why it changed belong in the commit message.
+- Agents in `.claude/agents/`: `engine-reader` answers a question about engine source with a short digest instead of file dumps; `blind-reviewer` reviews source and tests without reading the docs, and asks of each mechanism whether it needs to exist.
 
 ## Adding New Classes
 
