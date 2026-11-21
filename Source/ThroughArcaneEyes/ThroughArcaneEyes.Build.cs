@@ -26,6 +26,10 @@ public class ThroughArcaneEyes : ModuleRules
 		// Project Settings pages (UDeveloperSettings)
 		PublicDependencyModuleNames.AddRange(new string[] { "DeveloperSettings" });
 
+		// Geometry Script (procedural islands)
+		PublicDependencyModuleNames.AddRange(new string[] { "GeometryFramework", "GeometryScriptingCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "GeometryCore" });
+
 		// Slate brushes for code-built widgets
 		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
 		
