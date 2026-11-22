@@ -68,4 +68,8 @@ namespace TaeIslandShape
 
 	// Coast radius at any angle, linear between outline points
 	THROUGHARCANEEYES_API float OutlineRadiusAt(TConstArrayView<float> Radii, float AngleRad);
+
+	// Local Z of the walkable top at XY: base 0, plus low mounds, minus the rounded drop near the coast.
+	// Exactly 0 within PadRadius of any Pad (local XY of an attached actor).
+	THROUGHARCANEEYES_API float PlateauHeight(const FTaeIslandParams& Params, TConstArrayView<float> Radii, TConstArrayView<FVector2D> Pads, FVector2D XY);
 }

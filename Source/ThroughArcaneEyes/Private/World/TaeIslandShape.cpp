@@ -113,4 +113,48 @@ namespace TaeIslandShape
 		const int32 Index = FMath::FloorToInt32(Position) % Count;
 		return FMath::Lerp(Radii[Index], Radii[(Index + 1) % Count], Position - FMath::FloorToFloat(Position));
 	}
+
+	float PlateauHeight(const FTaeIslandParams& Params, TConstArrayView<float> Radii, TConstArrayView<FVector2D> Pads, FVector2D XY)
+	{
+		// Mounds: the tallest of a few wide Gaussian bumps — max, not sum, so they never stack past
+		// MoundHeight. Width >= 2 * height keeps each bump's slope under ~0.3. Own stream so the mounds
+		// don't move in lockstep with the coast.
+		float Mounds = 0.f;
+		if (Params.MoundHeight > 0.f)
+		{
+			FRandomStream Stream(Params.Seed * 31 + 7);
+			const int32 Count = Stream.RandRange(3, 6);
+			const float MinSigma = FMath::Max(2.f * Params.MoundHeight, 0.15f * Params.Radius);
+			const float MaxSigma = FMath::Max(MinSigma, 0.3f * Params.Radius);
+			for (int32 i = 0; i < Count; ++i)
+			{
+				const float Angle = Stream.FRandRange(0.f, UE_TWO_PI);
+				const float Reach = 0.7f * Params.Radius * FMath::Sqrt(Stream.FRand());
+				const FVector2D Centre(FMath::Cos(Angle) * Reach, FMath::Sin(Angle) * Reach);
+				const float Height = Params.MoundHeight * Stream.FRandRange(0.4f, 1.f);
+				const float Sigma = Stream.FRandRange(MinSigma, MaxSigma);
+				const float DistSquared = static_cast<float>(FVector2D::DistSquared(XY, Centre));
+				Mounds = FMath::Max(Mounds, Height * FMath::Exp(-DistSquared / (2.f * Sigma * Sigma)));
+			}
+		}
+
+		// Rounded drop over the last 2 * RimDrop before the coast
+		const float Edge = OutlineRadiusAt(Radii, FMath::Atan2(XY.Y, XY.X));
+		const float Rim = Params.RimDrop * FMath::SmoothStep(Edge - 2.f * Params.RimDrop, Edge, static_cast<float>(XY.Length()));
+
+		// Flat at base height on every pad, easing back over a band wide enough to stay walkable
+		float Fade = 1.f;
+		if (Pads.Num() > 0)
+		{
+			float Nearest = BIG_NUMBER;
+			for (const FVector2D& Pad : Pads)
+			{
+				Nearest = FMath::Min(Nearest, static_cast<float>(FVector2D::Distance(XY, Pad)));
+			}
+			const float Band = FMath::Max(0.6f * Params.PadRadius, 6.f * Params.MoundHeight);
+			Fade = FMath::SmoothStep(Params.PadRadius, Params.PadRadius + Band, Nearest);
+		}
+
+		return Fade * (Mounds - Rim);
+	}
 }
