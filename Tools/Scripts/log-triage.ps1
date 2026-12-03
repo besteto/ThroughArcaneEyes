@@ -1,17 +1,18 @@
 # Copyright (c) 2026 Helen Allien Poe. See LICENSE.
 # Reads a UBT or engine log and prints the lines that matter plus one verdict line.
-#   log-triage.ps1 [path] [-MaxLines 25] [-Require <regex>,...]
+#   log-triage.ps1 [path] [-MaxLines 25] [-Require <regex>,...] [-ProjectLog <category>]
 # No path = the newest log under Saved/Logs. -Require lists lines a healthy run must contain.
 # Exit code: 0 clean, 1 errors or project warnings, 2 no evidence (missing, empty or unfinished log).
 param(
     [string]$Path,
     [int]$MaxLines = 25,
     [string[]]$Require = @(),
-    [string]$ProjectLog = 'LogTae'
+    [string]$ProjectLog
 )
 
 $ErrorActionPreference = 'Stop'
-$ProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+. (Join-Path $PSScriptRoot 'Common.ps1')
+if (-not $ProjectLog) { $ProjectLog = $ProjectLogCategory }
 
 function Stop-WithoutEvidence([string]$Why) {
     Write-Host "VERDICT: NO EVIDENCE - $Why"
@@ -27,7 +28,6 @@ if (-not $Path) {
 if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { Stop-WithoutEvidence "no such log: $Path" }
 Write-Host "log: $Path"
 
-# A project warning is a null-guard firing (see AGENTS.md, Logging), so it counts against the run.
 $errorPattern = 'error [A-Z]+\d+|fatal error|: Error:|Result=\{(?!Success)|Result: Failed|Unhandled Exception|Assertion failed|Fatal error'
 # The editor's git plugin logs git's own stderr warnings at Error level; they say nothing about the run.
 $noisePattern = 'SourceControl: Error: warning:'

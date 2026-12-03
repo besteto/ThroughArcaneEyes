@@ -5,7 +5,9 @@
 #include "World/TaeInteractableSpawnPoint.h"
 #include "World/TaeSapling.h"
 #include "EngineUtils.h"
+#include "Logging/LogScopedVerbosityOverride.h"
 #include "Tests/TaeTestWorld.h"
+#include "ThroughArcaneEyes.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -18,6 +20,9 @@ bool FTaeSaplingSpawnTest::RunTest(const FString& Parameters)
 {
 	Tae::Test::FScopedTestWorld Scoped;
 	UWorld* World = Scoped.World;
+
+	// No player in this world on purpose, so the sapling's state component finds no ASC and warns
+	LOG_SCOPE_VERBOSITY_OVERRIDE(LogTae, ELogVerbosity::Error);
 
 	ATaeInteractableSpawnPoint* Guaranteed = World->SpawnActor<ATaeInteractableSpawnPoint>();
 	ATaeInteractableSpawnPoint* Plain = World->SpawnActor<ATaeInteractableSpawnPoint>();

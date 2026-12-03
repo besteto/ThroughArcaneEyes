@@ -10,9 +10,9 @@ Guidance for AI agents working in this UE 5.8 third-person (over-the-shoulder) r
 
 Single game module: `ThroughArcaneEyes` (Runtime, `UseExplicitOrSharedPCHs`).
 
-Dependencies are grouped by purpose in `ThroughArcaneEyes.Build.cs` (engine core, input, UI, VFX, GAS, settings) — add a new one to its group.
+Dependencies are grouped by purpose in `ThroughArcaneEyes.Build.cs` (engine core, input, UI, VFX, GAS, settings, Geometry Script) — add a new one to its group.
 
-No custom plugins. Engine plugins enabled in the `.uproject`: `ModelingToolsEditorMode`, `CommonUI`, `ModelViewViewModel` (+ `Preview`), `GameplayAbilities`, `PythonScriptPlugin` (editor asset scripting in `Tools/Python/`).
+No custom plugins. Engine plugins enabled in the `.uproject`: `ModelingToolsEditorMode`, `CommonUI`, `ModelViewViewModel` (+ `Preview`), `GameplayAbilities`, `PythonScriptPlugin` (editor asset scripting in `Tools/Python/`), `GeometryScripting` (procedural island meshes).
 
 Maturity in 5.8: GAS, CommonUI, Enhanced Input, Niagara are production. **MVVM is Beta.** `GameplayCameras` (Experimental v0.1) was dropped on 2026-11-18 — the camera is SpringArm + `UCameraComponent`.
 
@@ -150,16 +150,17 @@ Close the editor first — UBT refuses to build while Live Coding is active, and
 .\build.cmd                                  # editor target, Development; ends with BUILD OK / BUILD FAILED + errors
 .\build.cmd -DisableUnity                    # extra flags go to UBT as given
 .\build.cmd -Target Game -Config Shipping    # compiles the game as a package would
-.\test.cmd                                   # every project test; ends with TESTS passed=N failed=M
+.\test.cmd                                   # every project test; ends with TESTS passed=N failed=M warnings=W
 .\test.cmd ThroughArcaneEyes.GAS.ManaExhaustion   # one test or a prefix
 .\boot.cmd                                   # headless boot on /Game/Maps/WorldNull, then a VERDICT line
+.\editor-py.cmd tae_m4a_island_lab           # one editor asset script from Tools/Python, then a VERDICT line
 ```
 
-The scripts are in `Tools/Scripts/`. They find the engine from the `.uproject`'s `EngineAssociation` (override: `UE_ROOT`) and write one log per run under `Saved/Logs/Build|Tests|Boot/`. `Tools/Scripts/log-triage.ps1 [log]` prints the errors, the `LogTae` warnings and a verdict for any log; `NO EVIDENCE` means the log is missing, empty or cut off — never a pass. `TESTS BLIND` means no test ran, also never a pass.
+The scripts are in `Tools/Scripts/`. They find the engine from the `.uproject`'s `EngineAssociation` (override: `UE_ROOT`) and write one log per run under `Saved/Logs/Build|Tests|Boot|Python/`. `Tools/Scripts/log-triage.ps1 [log]` prints the errors, the `LogTae` warnings and a verdict for any log; `NO EVIDENCE` means the log is missing, empty or cut off — never a pass. `TESTS BLIND` means no test ran, also never a pass. `warnings=` counts `LogTae` warnings in the test run; keep it at 0 — a test that walks into a null-guard on purpose scopes it with `LOG_SCOPE_VERBOSITY_OVERRIDE(LogTae, ELogVerbosity::Error)`.
 
-Editor asset scripts run with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script="Tools/Python/<script>.py" -unattended -nopause -nosplash`.
+`editor-py.cmd` runs the script through the `pythonscript` commandlet, prints what the script logged, and stops with `SCRIPT BLOCKED` while this project's editor is open. Without a name it lists the scripts.
 
-Claude Code wraps the three commands as the `/compile`, `/test` and `/boot` skills in `.claude/skills/`. Prefer the headless boot over asking the user to PIE when checking runtime wiring: it runs `GameInstance::Init` and world BeginPlay.
+Claude Code wraps the first three commands as the `/compile`, `/test` and `/boot` skills in `.claude/skills/`. Prefer the headless boot over asking the user to PIE when checking runtime wiring: it runs `GameInstance::Init` and world BeginPlay.
 
 Tests use `IMPLEMENT_SIMPLE_AUTOMATION_TEST` with `EditorContext | ProductFilter`; tests needing a world share `Private/Tests/TaeTestWorld.h`. CQTest (`TEST_CLASS`) is available if fixtures get heavier. Write a test for a failure that would otherwise ship unseen, never one that restates a value or a setting, and at the lowest level that can see the bug: pure logic without a world first, a test world only when wiring is the thing under test.
 

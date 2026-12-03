@@ -1,11 +1,13 @@
 # Copyright (c) 2026 Helen Allien Poe. See LICENSE.
-# Dot-sourced by build.ps1, test.ps1 and boot.ps1. Nothing here names the project: it is read from the
-# .uproject two folders up, so the scripts work unchanged in another Unreal project.
+# Dot-sourced by the other scripts. The project is read from the .uproject two folders up; the log
+# category below is the one value another Unreal project has to change.
 
 $ProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $ProjectFile = @(Get-ChildItem -LiteralPath $ProjectRoot -Filter '*.uproject' -File)[0].FullName
 if (-not $ProjectFile) { throw "No .uproject found in $ProjectRoot" }
 $ProjectName = [System.IO.Path]::GetFileNameWithoutExtension($ProjectFile)
+# The project's own log category. A warning in it is a null-guard firing (see AGENTS.md, Logging).
+$ProjectLogCategory = 'LogTae'
 
 function Get-EngineRoot {
     # UE_ROOT wins. Otherwise the install recorded for the .uproject's EngineAssociation:
