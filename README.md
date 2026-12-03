@@ -145,6 +145,7 @@ This project is **dual licensed**, because a game repository is two different th
 |---|---|
 | Source code — `Source/`, `Tools/`, `Config/`, build files | [Apache License 2.0](LICENSE) |
 | Game content — everything in `Content/`, plus the name, art, story and world | [All Rights Reserved](LICENSE-CONTENT.md) |
+| Documentation and agent setup — `docs/`, `.claude/` and the Markdown files in the repository root | [All Rights Reserved](LICENSE-CONTENT.md) |
 
 Read the code, learn from it, reuse it under Apache 2.0. The game itself is a commercial work and is not licensed for reuse.
 

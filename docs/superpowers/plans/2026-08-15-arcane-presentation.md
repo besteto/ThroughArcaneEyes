@@ -14,7 +14,7 @@
 
 - Engine: UE 5.8 at `D:\EpicGames\UE_5.8`. Project: `D:\PetProjects\ThroughArcaneEyes`.
 - Single runtime module `ThroughArcaneEyes`. **This pass adds one engine dependency — `Niagara` — in Task 2.** No new modules are created.
-- Every file starts with: `// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.`
+- Every file starts with: `// Copyright © 2026 Helen Allien Poe. See LICENSE.`
 - Naming: `A`+`Tae` actors, `U`+`Tae` objects/components, `F` structs, `E` enums. API macro `THROUGHARCANEEYES_API`.
 - **All `UPROPERTY` members use `TObjectPtr<T>`, never raw `T*`.** Forward-declare in headers, include in `.cpp`.
 - Logging: `LogTae` only, never `LogTemp`. `Warning` for null-guards only, no flow logging.
@@ -103,7 +103,7 @@ Select-String -Path "D:\PetProjects\ThroughArcaneEyes\Saved\Logs\ThroughArcaneEy
 Create `Source/ThroughArcaneEyes/Private/Tests/TaeTestWorld.h`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #pragma once
 
@@ -223,7 +223,7 @@ In `Source/ThroughArcaneEyes/ThroughArcaneEyes.Build.cs`, after the UI line at `
 Create `Source/ThroughArcaneEyes/Public/Core/TaeArcanePalette.h`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #pragma once
 
@@ -305,7 +305,7 @@ The palette becomes real: written into an MPC at world start so every material s
 Create `Source/ThroughArcaneEyes/Private/Tests/TaeArcanePaletteTest.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "Misc/AutomationTest.h"
 #include "Core/TaeArcanePalette.h"
@@ -664,7 +664,7 @@ A tip that throws motes as the root advances, so the core verb reads as somethin
 Create `Source/ThroughArcaneEyes/Private/Tests/TaeGrowthFrontTest.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "Misc/AutomationTest.h"
 #include "World/TaeRootPath.h"
@@ -899,7 +899,7 @@ Everything above compiles and does nothing visible until the assets exist. This 
 Create `Tools/Python/tae_vfx_assets.py`:
 
 ```python
-# Copyright (c) 2026 Helen Allien Poe. Source available - see LICENSE.
+# Copyright (c) 2026 Helen Allien Poe. See LICENSE.
 """Creates the arcane presentation assets: MPC_Arcane and DA_ArcanePalette.
 
 Run headless:

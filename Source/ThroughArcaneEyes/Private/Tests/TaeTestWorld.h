@@ -13,8 +13,8 @@
 // instance without one.
 namespace Tae::Test
 {
-	// Mirrors the engine's own GAS tests (GameplayEffectTests.cpp:761): sub-tick in fixed steps so
-	// periodic effects land, and bump GFrameCounter because GAS caches per-frame state.
+	// Sub-ticks in fixed steps so periodic effects land, and bumps GFrameCounter because GAS caches
+	// per-frame state. The engine's GAS tests (GameplayEffectTests.cpp) tick their world the same way.
 	inline void TickWorld(UWorld* World, float Seconds)
 	{
 		constexpr float Step = 0.1f;
@@ -26,8 +26,8 @@ namespace Tae::Test
 		}
 	}
 
-	// Setup and teardown matching the engine's GAS tests (GameplayEffectTests.cpp:849, 865) so the
-	// test leaves no world context behind.
+	// Creates and destroys the world in the order the engine's GAS tests use, so the test leaves no
+	// world context behind.
 	struct FScopedTestWorld
 	{
 		FScopedTestWorld()

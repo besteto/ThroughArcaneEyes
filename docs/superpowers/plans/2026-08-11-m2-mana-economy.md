@@ -22,7 +22,7 @@
 
 - Engine: UE 5.8 at `D:\EpicGames\UE_5.8`. Project: `D:\PetProjects\ThroughArcaneEyes`.
 - Single runtime module `ThroughArcaneEyes`. No new Build.cs modules; M2 adds no new dependencies.
-- Every file starts with: `// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.`
+- Every file starts with: `// Copyright © 2026 Helen Allien Poe. See LICENSE.`
 - Naming: `A`+`Tae` actors, `U`+`Tae` objects/components, `F` structs, `E` enums. API macro `THROUGHARCANEEYES_API`.
 - **All `UPROPERTY` members use `TObjectPtr<T>`, never raw `T*`.** Forward-declare in headers, include in `.cpp`.
 - Logging: `LogTae` only, never `LogTemp`. `Warning` for null-guards only, no flow logging.
@@ -141,7 +141,7 @@ UE_DEFINE_GAMEPLAY_TAG(TAG_Data_ManaRate, "SetByCaller.ManaRate")
 Create `Source/ThroughArcaneEyes/Private/Tests/TaeManaExhaustionTest.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "Misc/AutomationTest.h"
 #include "GAS/TaeManaAttributeSet.h"
@@ -362,7 +362,7 @@ Two Gameplay Effects in C++, carrying no numbers. The per-period conversion is t
 Create `Source/ThroughArcaneEyes/Private/Tests/TaeManaEffectsTest.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "Misc/AutomationTest.h"
 #include "GAS/TaeManaEffects.h"
@@ -406,7 +406,7 @@ Run the build command. Expected: FAIL — `GAS/TaeManaEffects.h` does not exist.
 Create `Source/ThroughArcaneEyes/Public/GAS/TaeManaEffects.h`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #pragma once
 
@@ -461,7 +461,7 @@ public:
 Create `Source/ThroughArcaneEyes/Private/GAS/TaeManaEffects.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "GAS/TaeManaEffects.h"
 #include "GAS/TaeGASTypes.h"
@@ -842,7 +842,7 @@ git commit -m "[GAS][*] spend growth mana through a gameplay effect"
 Create `Source/ThroughArcaneEyes/Private/Tests/TaeGroveRegenTest.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "Misc/AutomationTest.h"
 #include "World/TaeGroveComponent.h"
@@ -896,7 +896,7 @@ Run the build command. Expected: FAIL — `World/TaeGroveComponent.h` does not e
 Create `Source/ThroughArcaneEyes/Public/World/TaeGroveComponent.h`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #pragma once
 
@@ -968,7 +968,7 @@ private:
 Create `Source/ThroughArcaneEyes/Private/World/TaeGroveComponent.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "World/TaeGroveComponent.h"
 #include "GAS/TaeGASTypes.h"
@@ -1120,7 +1120,7 @@ The HUD needs to say what mana is doing, not just how much there is. Flow is cou
 Create `Source/ThroughArcaneEyes/Private/Tests/TaeManaFlowTest.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "Misc/AutomationTest.h"
 #include "UI/TaeHudViewModel.h"
@@ -1329,7 +1329,7 @@ git commit -m "[UI][+] add mana flow and exhaustion state to the hud view model"
 Create `Source/ThroughArcaneEyes/Public/GAS/TaeCueNotifies.h`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #pragma once
 
@@ -1381,7 +1381,7 @@ public:
 Create `Source/ThroughArcaneEyes/Private/GAS/TaeCueNotifies.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "GAS/TaeCueNotifies.h"
 #include "Core/TaeGameInstance.h"
@@ -1517,7 +1517,7 @@ In `ThroughArcaneEyes.uproject`, add to the `Plugins` array:
 Create `Tools/Python/tae_m2_assets.py`:
 
 ```python
-# Copyright (c) 2026 Helen Allien Poe. Source available - see LICENSE.
+# Copyright (c) 2026 Helen Allien Poe. See LICENSE.
 """Creates the M2 editor assets and places one grove in WorldNull.
 
 Run headless:

@@ -1,4 +1,4 @@
-// Copyright © 2026 Helen Allien Poe. See LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE-CONTENT.md.
 // PreToolUse hook: refuse Edit/Write on Unreal binary assets. Exit 2 blocks the call and shows stderr to Claude.
 let input = '';
 process.stdin.on('data', chunk => (input += chunk));

@@ -14,7 +14,7 @@
 
 - Engine: UE 5.8 at `D:\EpicGames\UE_5.8`. Project: `D:\PetProjects\ThroughArcaneEyes`.
 - Single runtime module `ThroughArcaneEyes`. (Slate/editor modules are now permitted per spec §13 but M1 needs none.)
-- Every file starts with: `// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.`
+- Every file starts with: `// Copyright © 2026 Helen Allien Poe. See LICENSE.`
 - Naming: `A`+`Tae` actors, `U`+`Tae` objects/components, `F` structs, `E` enums. API macro `THROUGHARCANEEYES_API`.
 - **All `UPROPERTY` members use `TObjectPtr<T>`, never raw `T*`.** Forward-declare in headers, include in `.cpp`.
 - Logging: `LogTae` only, never `LogTemp`. `Warning` for null-guards only, no flow logging.
@@ -82,7 +82,7 @@ The project has zero tests. Nothing downstream can be TDD'd until a test can run
 Create `Source/ThroughArcaneEyes/Private/Tests/TaeHarnessTest.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "Misc/AutomationTest.h"
 
@@ -154,7 +154,7 @@ Pure functions first — no actor, no world, fully testable. Every growth rule t
 Create `Source/ThroughArcaneEyes/Private/Tests/TaeConnectionTypesTest.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "Misc/AutomationTest.h"
 #include "World/TaeConnectionTypes.h"
@@ -209,7 +209,7 @@ Run the build command. Expected: FAIL — `Cannot open include file: 'World/TaeC
 Create `Source/ThroughArcaneEyes/Public/World/TaeConnectionTypes.h`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #pragma once
 
@@ -242,7 +242,7 @@ struct THROUGHARCANEEYES_API FTaeGrowthStep
 Create `Source/ThroughArcaneEyes/Private/World/TaeConnectionTypes.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "World/TaeConnectionTypes.h"
 
@@ -453,7 +453,7 @@ The player must stand somewhere specific to channel. Anchors are that somewhere,
 Create `Source/ThroughArcaneEyes/Public/World/TaeRootAnchor.h`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #pragma once
 
@@ -500,7 +500,7 @@ private:
 Create `Source/ThroughArcaneEyes/Private/World/TaeRootAnchor.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "World/TaeRootAnchor.h"
 #include "World/TaeRootPath.h"
@@ -570,7 +570,7 @@ git commit -m "[World][+] add root anchor marker"
 Replace the body of `TaeWorldManager.h` with:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #pragma once
 
@@ -625,7 +625,7 @@ private:
 Replace the body of `TaeWorldManager.cpp` with:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "World/TaeWorldManager.h"
 #include "World/TaeRootPath.h"
@@ -722,7 +722,7 @@ Post-process is a hard on/off switch today. The camera blend in Task 8 and the o
 Create `Source/ThroughArcaneEyes/Private/Tests/TaeBlendAlphaTest.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "Misc/AutomationTest.h"
 #include "Core/TaeArcaneSubsystem.h"
@@ -959,7 +959,7 @@ UE_DEFINE_GAMEPLAY_TAG(TAG_Arcane_Growing, "Arcane.Growing");
 Create `Source/ThroughArcaneEyes/Public/GAS/GA_GrowRoot.h`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #pragma once
 
@@ -1032,7 +1032,7 @@ private:
 Create `Source/ThroughArcaneEyes/Private/GAS/GA_GrowRoot.cpp`:
 
 ```cpp
-// Copyright © 2026 Helen Allien Poe. Source available — see LICENSE.
+// Copyright © 2026 Helen Allien Poe. See LICENSE.
 
 #include "GAS/GA_GrowRoot.h"
 #include "GAS/TaeGASTypes.h"

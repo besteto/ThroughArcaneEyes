@@ -8,7 +8,8 @@ GAME CONTENT IS NOT COVERED BY THE APACHE LICENSE.
 
 Everything under Content/, together with the name "Through Arcane Eyes" and its
 artwork, audio, story, characters, and world design, is proprietary and All
-Rights Reserved. See LICENSE-CONTENT.md.
+Rights Reserved. So are the documentation and agent setup: docs/, .claude/ and
+the Markdown files in the repository root. See LICENSE-CONTENT.md.
 
 --------------------------------------------------------------------------------
 Third-party content

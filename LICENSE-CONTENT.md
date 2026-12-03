@@ -2,7 +2,7 @@
 
 **Copyright © 2026 Helen Allien Poe. All Rights Reserved.**
 
-The Apache License 2.0 in [`LICENSE`](LICENSE) covers **source code only** — everything under `Source/`, `Tools/`, `Config/`, and the build files. It does not cover game content.
+The Apache License 2.0 in [`LICENSE`](LICENSE) covers **source code only** — everything under `Source/`, `Tools/`, `Config/`, and the build files. It does not cover game content or documentation.
 
 ## What this file covers
 
@@ -10,6 +10,7 @@ The Apache License 2.0 in [`LICENSE`](LICENSE) covers **source code only** — e
 - The name **"Through Arcane Eyes"**
 - The character **Ant**, the setting, the story, and the world design
 - The visual identity of the game
+- Documentation and agent setup — `docs/`, `.claude/` and the Markdown files in the repository root
 
 ## What you may not do
 

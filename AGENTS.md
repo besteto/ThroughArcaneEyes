@@ -121,7 +121,7 @@ All source files use:
 ```
 // Copyright © 2026 Helen Allien Poe. See LICENSE.
 ```
-Dual licensed: code (`Source/`, `Tools/`, `Config/`, build files) is Apache 2.0 ([LICENSE](LICENSE)); `Content/` and the game's name, story and art are All Rights Reserved ([LICENSE-CONTENT.md](LICENSE-CONTENT.md)). The Fab Stickman asset is not tracked — never commit it.
+Dual licensed: code (`Source/`, `Tools/`, `Config/`, build files) is Apache 2.0 ([LICENSE](LICENSE)); `Content/`, the game's name, story and art, and the documentation and agent setup (`docs/`, `.claude/`, root Markdown files) are All Rights Reserved ([LICENSE-CONTENT.md](LICENSE-CONTENT.md)). The Fab Stickman asset is not tracked — never commit it.
 
 ## Logging
 
